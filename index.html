@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>质规智囊 · 医疗器械质量体系文件专家</title>
+<title>质规智囊 · 合规情报看板 | 医疗器械质量体系文件专家</title>
+<meta name="description" content="质规智囊合规情报看板：法规专栏、监管动态、审核重大事项提醒、体系文件更新跟踪，每月定时更新。">
 <style>
   :root {
     --primary: #0e9f6e;
@@ -20,6 +21,9 @@
     --blue: #2b6cb0;
     --blue-bg: #ebf4ff;
     --red: #c53030;
+    --red-bg: #fff0f0;
+    --purple: #6b46c1;
+    --purple-bg: #f3e8ff;
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
@@ -27,357 +31,724 @@
     background: var(--bg);
     color: var(--ink);
     line-height: 1.7;
+    font-size: 15px;
   }
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
 
-  /* Hero */
+  /* ===== Hero ===== */
   header {
     background: linear-gradient(135deg, #053e2e 0%, #046c4e 55%, #0e9f6e 100%);
     color: #fff;
-    padding: 64px 0 72px;
+    padding: 40px 0 28px;
     position: relative;
     overflow: hidden;
   }
   header::after {
-    content: "";
-    position: absolute; right: -80px; top: -80px;
-    width: 340px; height: 340px; border-radius: 50%;
+    content: ""; position: absolute; right: -80px; top: -80px;
+    width: 300px; height: 300px; border-radius: 50%;
     background: rgba(255,255,255,.06);
   }
-  header::before {
-    content: "";
-    position: absolute; right: 90px; bottom: -120px;
-    width: 260px; height: 260px; border-radius: 50%;
-    background: rgba(255,255,255,.05);
-  }
+  .hero-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; position: relative; z-index: 1; }
   .badge {
     display: inline-block; background: rgba(255,255,255,.16);
     border: 1px solid rgba(255,255,255,.35);
-    padding: 4px 14px; border-radius: 999px;
-    font-size: 13px; letter-spacing: 1px; margin-bottom: 18px;
+    padding: 3px 12px; border-radius: 999px;
+    font-size: 12px; letter-spacing: 1px; margin-bottom: 10px;
   }
-  h1 { font-size: 44px; letter-spacing: 2px; margin-bottom: 8px; }
-  .subtitle { font-size: 19px; opacity: .92; margin-bottom: 22px; }
-  .motto {
-    font-size: 16px; background: rgba(0,0,0,.18);
-    display: inline-block; padding: 10px 22px; border-radius: 10px;
-    border-left: 4px solid #f6e05e;
+  h1 { font-size: 30px; letter-spacing: 2px; margin-bottom: 4px; }
+  .subtitle { font-size: 14px; opacity: .9; }
+  .update-stamp {
+    background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.3);
+    border-radius: 10px; padding: 10px 16px; font-size: 13px; line-height: 1.6;
   }
-  .hero-meta { display: flex; gap: 14px; margin-top: 30px; flex-wrap: wrap; }
-  .hero-meta span {
-    background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.28);
-    padding: 6px 16px; border-radius: 8px; font-size: 13.5px;
-  }
+  .update-stamp b { font-size: 15px; }
 
-  /* Sections */
-  section { padding: 52px 0 8px; }
-  .sec-tag {
-    color: var(--primary-dark); font-weight: 700; font-size: 13px;
-    letter-spacing: 2px; text-transform: uppercase;
+  /* KPI strip */
+  .kpis {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px;
+    margin: -26px auto 0; position: relative; z-index: 2;
   }
-  h2 { font-size: 27px; margin: 6px 0 6px; }
-  .sec-desc { color: var(--ink-3); font-size: 15px; margin-bottom: 26px; }
-
-  /* Stat strip */
-  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: -42px; position: relative; z-index: 2; }
-  .stat {
-    background: var(--card); border-radius: 14px; padding: 18px 20px;
-    box-shadow: 0 6px 20px rgba(10,60,40,.10); text-align: center;
+  .kpi {
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 16px 18px; box-shadow: 0 6px 18px rgba(10,40,30,.08);
     border-top: 3px solid var(--primary);
   }
-  .stat b { display: block; font-size: 25px; color: var(--primary-dark); }
-  .stat span { font-size: 13px; color: var(--ink-3); }
+  .kpi.alert { border-top-color: var(--red); }
+  .kpi .num { font-size: 30px; font-weight: 700; color: var(--primary-dark); line-height: 1.2; }
+  .kpi.alert .num { color: var(--red); }
+  .kpi .lbl { font-size: 13px; color: var(--ink-3); margin-top: 2px; }
 
-  /* Capability cards */
-  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-  .cap {
-    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
-    padding: 22px 22px 18px; transition: transform .15s, box-shadow .15s;
+  /* ===== Toolbar ===== */
+  .toolbar {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(245,247,249,.94); backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--line);
+    padding: 12px 0;
+    margin-top: 24px;
   }
-  .cap:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(10,60,40,.10); }
-  .cap .num {
-    display: inline-flex; align-items: center; justify-content: center;
-    width: 34px; height: 34px; border-radius: 9px;
-    background: var(--primary-light); color: var(--primary-dark);
-    font-weight: 800; font-size: 15px; margin-bottom: 12px;
+  .toolbar-inner { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .search-box { flex: 1 1 240px; position: relative; min-width: 200px; }
+  .search-box input {
+    width: 100%; padding: 9px 12px 9px 36px;
+    border: 1px solid var(--line); border-radius: 10px;
+    font-size: 14px; background: var(--card); color: var(--ink);
+    outline: none; transition: border .2s;
   }
-  .cap h3 { font-size: 16.5px; margin-bottom: 8px; }
-  .cap p { font-size: 13.5px; color: var(--ink-2); }
+  .search-box input:focus { border-color: var(--primary); }
+  .search-box::before {
+    content: "🔍"; position: absolute; left: 11px; top: 50%;
+    transform: translateY(-50%); font-size: 14px; opacity: .55;
+  }
+  select.tool-select {
+    padding: 9px 10px; border: 1px solid var(--line); border-radius: 10px;
+    font-size: 13.5px; background: var(--card); color: var(--ink); outline: none; cursor: pointer;
+  }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .chip {
+    padding: 6px 16px; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--card); color: var(--ink-2); font-size: 13.5px; cursor: pointer;
+    transition: all .15s; user-select: none;
+  }
+  .chip:hover { border-color: var(--primary); color: var(--primary-dark); }
+  .chip.active { background: var(--primary-dark); border-color: var(--primary-dark); color: #fff; }
+  .chip .cnt { font-size: 12px; opacity: .75; margin-left: 3px; }
+  .result-info { font-size: 13px; color: var(--ink-3); margin: 14px 0 4px; }
+  .result-info b { color: var(--primary-dark); }
 
-  /* Workflow */
-  .flows { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-  .flow { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
-  .flow h3 { font-size: 16px; color: var(--primary-dark); margin-bottom: 12px; }
-  .flow ol { padding-left: 0; list-style: none; counter-reset: step; }
-  .flow li {
-    counter-increment: step; font-size: 13.5px; color: var(--ink-2);
-    padding: 7px 0 7px 34px; position: relative; border-bottom: 1px dashed var(--line);
-  }
-  .flow li:last-child { border-bottom: none; }
-  .flow li::before {
-    content: counter(step);
-    position: absolute; left: 0; top: 8px;
-    width: 22px; height: 22px; border-radius: 50%;
-    background: var(--primary); color: #fff; font-size: 12px;
-    display: flex; align-items: center; justify-content: center; font-weight: 700;
-  }
+  /* ===== Sections & cards ===== */
+  .section { margin: 26px 0; display: none; }
+  .section.show { display: block; }
+  .sec-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+  .sec-head h2 { font-size: 21px; letter-spacing: 1px; }
+  .sec-head .en { font-size: 12.5px; color: var(--ink-3); }
+  .sec-head .sec-icon { font-size: 20px; }
 
-  /* Boundaries */
-  .boundary {
-    background: var(--amber-bg); border: 1px solid #f0d9a6; border-radius: 14px;
-    padding: 26px 28px; margin-top: 4px;
-  }
-  .boundary h3 { color: var(--amber); font-size: 17px; margin-bottom: 14px; }
-  .boundary ul { list-style: none; }
-  .boundary li { padding: 8px 0 8px 30px; position: relative; font-size: 14.5px; color: var(--ink-2); }
-  .boundary li strong { color: var(--ink); }
-  .boundary li::before {
-    content: "⚖"; position: absolute; left: 2px; color: var(--amber);
-  }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .grid.single { grid-template-columns: 1fr; }
 
-  /* Regulatory */
-  .regs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-  .reg { background: var(--card); border-radius: 12px; padding: 16px 18px; border-left: 4px solid var(--blue); }
-  .reg b { font-size: 14.5px; display: block; margin-bottom: 4px; }
-  .reg span { font-size: 12.5px; color: var(--ink-3); }
-  .reg.new { border-left-color: var(--red); }
-  .reg.new b::after {
-    content: "NEW"; font-size: 10px; color: #fff; background: var(--red);
-    padding: 1px 7px; border-radius: 4px; margin-left: 8px; vertical-align: 2px;
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 18px 20px; transition: box-shadow .2s, transform .2s;
+    display: flex; flex-direction: column; gap: 8px;
   }
+  .card:hover { box-shadow: 0 8px 22px rgba(10,40,30,.1); transform: translateY(-2px); }
+  .card.risk-high { border-left: 4px solid var(--red); }
+  .card.risk-mid { border-left: 4px solid var(--amber); }
+  .card.risk-low { border-left: 4px solid var(--blue); }
 
-  /* Automation loop */
-  .loop { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 26px 28px; }
-  .loop-steps { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 20px; }
-  .loop-steps .node {
-    background: var(--primary-light); color: var(--primary-dark);
-    font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 9px;
-  }
-  .loop-steps .arrow { color: var(--ink-3); font-weight: 700; }
-  .loop-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-  .loop-card { background: var(--bg); border-radius: 12px; padding: 16px 18px; }
-  .loop-card b { font-size: 14px; color: var(--primary-dark); }
-  .loop-card p { font-size: 13px; color: var(--ink-2); margin-top: 6px; }
+  .card-top { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; flex-wrap: wrap; }
+  .card h3 { font-size: 16px; line-height: 1.5; flex: 1; }
+  .card h3 a { color: var(--ink); text-decoration: none; }
+  .card h3 a:hover { color: var(--primary-dark); }
+  .card .summary { font-size: 13.5px; color: var(--ink-2); flex: 1; }
+  .card .meta { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 
-  /* Knowledge table */
-  table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 12px; overflow: hidden; box-shadow: 0 1px 6px rgba(0,0,0,.05); }
-  th { background: var(--primary-dark); color: #fff; text-align: left; padding: 11px 16px; font-size: 13.5px; font-weight: 600; }
-  td { padding: 11px 16px; border-bottom: 1px solid var(--line); font-size: 13.5px; color: var(--ink-2); }
-  tr:last-child td { border-bottom: none; }
-  td code {
-    background: var(--primary-light); color: var(--primary-dark);
-    padding: 2px 9px; border-radius: 6px; font-size: 12px; font-family: Consolas, monospace;
+  /* tags & badges */
+  .tag {
+    display: inline-block; padding: 2px 10px; border-radius: 999px;
+    font-size: 12px; white-space: nowrap;
   }
+  .tag.src-nmpa { background: var(--red-bg); color: var(--red); }
+  .tag.src-fda { background: var(--blue-bg); color: var(--blue); }
+  .tag.src-ce { background: var(--purple-bg); color: var(--purple); }
+  .tag.src-iso { background: var(--primary-light); color: var(--primary-dark); }
+  .tag.src-sh { background: var(--amber-bg); color: var(--amber); }
+  .tag.scope { background: #f1f5f9; color: var(--ink-2); }
+  .tag.rel { background: var(--blue-bg); color: var(--blue); }
 
-  /* Quick prompts */
-  .prompts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-  .prompt {
-    background: var(--blue-bg); border: 1px solid #c3d9f5; border-radius: 12px;
-    padding: 16px 18px; font-size: 13.5px; color: var(--ink); position: relative;
+  .st { display: inline-block; padding: 2px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .st-todo { background: var(--red-bg); color: var(--red); }
+  .st-doing { background: var(--amber-bg); color: var(--amber); }
+  .st-done { background: var(--primary-light); color: var(--primary-dark); }
+  .lv { display: inline-block; padding: 2px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .lv-high { background: var(--red); color: #fff; }
+  .lv-mid { background: var(--amber); color: #fff; }
+  .lv-low { background: var(--blue); color: #fff; }
+
+  .date-line { font-size: 12.5px; color: var(--ink-3); }
+  .date-line b { color: var(--ink-2); }
+
+  /* ===== 文件更新表 ===== */
+  .doc-table-wrap { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+  table.doc-table { width: 100%; border-collapse: collapse; min-width: 720px; font-size: 13.5px; }
+  .doc-table th {
+    background: #f0f5f3; color: var(--ink-2); text-align: left;
+    padding: 11px 14px; font-size: 13px; white-space: nowrap;
+    border-bottom: 2px solid var(--line);
   }
-  .prompt::before { content: "💬 "; }
+  .doc-table td { padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .doc-table tr:last-child td { border-bottom: none; }
+  .doc-table tr:hover td { background: #fafcfb; }
+  .doc-table .fname { font-weight: 600; }
+  .doc-table .fno { font-family: Consolas, monospace; font-size: 12.5px; color: var(--primary-dark); white-space: nowrap; }
+  .doc-table .chg { color: var(--ink-2); font-size: 13px; }
+  .doc-table .impact { color: var(--ink-3); font-size: 12.5px; }
+
+  /* 移动端文件卡片 */
+  .doc-cards { display: none; }
+
+  /* empty state */
+  .empty { text-align: center; padding: 48px 20px; color: var(--ink-3); }
+  .empty .e-icon { font-size: 34px; margin-bottom: 8px; }
+
+  /* ===== About (collapsed) ===== */
+  details.about { margin: 40px 0 20px; }
+  details.about summary {
+    cursor: pointer; font-size: 15px; font-weight: 600; color: var(--primary-dark);
+    padding: 12px 18px; background: var(--card); border: 1px solid var(--line);
+    border-radius: 12px; list-style: none; user-select: none;
+  }
+  details.about summary::before { content: "▸ "; }
+  details.about[open] summary::before { content: "▾ "; }
+  .about-body { background: var(--card); border: 1px solid var(--line); border-top: none; border-radius: 0 0 12px 12px; padding: 20px 22px; font-size: 14px; color: var(--ink-2); }
+  .about-body h4 { color: var(--ink); margin: 14px 0 6px; font-size: 14.5px; }
+  .about-body ul { padding-left: 20px; }
+  .about-body li { margin: 4px 0; }
+  .flow-chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 4px; }
+  .flow-chips span { background: var(--primary-light); color: var(--primary-dark); padding: 4px 12px; border-radius: 999px; font-size: 12.5px; }
+  .about-body .rule {
+    background: var(--amber-bg); border-radius: 10px; padding: 12px 16px; margin-top: 12px;
+    font-size: 13px; color: var(--amber);
+  }
 
   footer {
-    margin-top: 56px; background: #0d1f18; color: #a8c5b8;
-    padding: 30px 0; font-size: 13px; text-align: center;
+    text-align: center; padding: 26px 0 34px; color: var(--ink-3); font-size: 12.5px;
+    border-top: 1px solid var(--line); margin-top: 20px;
   }
-  footer b { color: #fff; }
-  footer .path { font-family: Consolas, monospace; background: rgba(255,255,255,.08); padding: 2px 8px; border-radius: 5px; }
+  footer a { color: var(--primary-dark); text-decoration: none; }
 
-  @media (max-width: 860px) {
-    .stats, .grid3, .flows, .regs, .prompts { grid-template-columns: 1fr 1fr; }
-    .loop-cols { grid-template-columns: 1fr; }
-    h1 { font-size: 34px; }
+  /* ===== Responsive ===== */
+  @media (max-width: 800px) {
+    .kpis { grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 0 20px; }
+    .kpi { padding: 12px 14px; }
+    .kpi .num { font-size: 24px; }
+    h1 { font-size: 24px; }
+    .grid { grid-template-columns: 1fr; }
+    .doc-table-wrap { display: none; }
+    .doc-cards { display: grid; gap: 12px; }
+    .doc-card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+      padding: 14px 16px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .doc-card .row1 { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; flex-wrap: wrap; }
+    .doc-card .row1 .fname { font-weight: 600; font-size: 14.5px; }
+    .doc-card .fno { font-family: Consolas, monospace; font-size: 12px; color: var(--primary-dark); }
+    .doc-card .chg { font-size: 13px; color: var(--ink-2); }
+    .doc-card .row3 { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 12.5px; color: var(--ink-3); }
   }
-  @media (max-width: 560px) {
-    .stats, .grid3, .flows, .regs, .prompts { grid-template-columns: 1fr; }
+  @media (max-width: 480px) {
+    .kpis { grid-template-columns: 1fr 1fr; }
+    .chips { overflow-x: auto; flex-wrap: nowrap; padding-bottom: 4px; }
+    .chip { white-space: nowrap; }
   }
 </style>
 </head>
 <body>
 
+<!-- ============ HERO ============ -->
 <header>
   <div class="wrap">
-    <div class="badge">WORKBUDDY 专家 · AGENT 型</div>
-    <h1>质规智囊</h1>
-    <div class="subtitle">医疗器械质量体系文件与质量文档专家 · Medical Device QMS Documentation Expert</div>
-    <div class="motto">让 AI 写初稿、查差异、兜广度，把判断、判定与签字留给人。</div>
-    <div class="hero-meta">
-      <span>版本 v1.2.0</span>
-      <span>分类：项目质量 / 质量保障</span>
-      <span>服务：三类无菌（器官保存液）· 有源医疗器械</span>
-      <span>覆盖：NMPA · FDA QMSR · EU MDR</span>
+    <div class="hero-row">
+      <div>
+        <span class="badge">GENEXT 质量体系 · AI 合规助手</span>
+        <h1>质规智囊 · 合规情报看板</h1>
+        <div class="subtitle">法规追踪 → 差异比对 → 文件改进建议，输出可直接执行的价值情报</div>
+      </div>
+      <div class="update-stamp">
+        <div>📅 <b>每月 1 日 08:00</b> 自动扫描 NMPA / FDA / CE 法规</div>
+        <div>🔄 数据随专家升级自动更新 · 每周四 22:00 输出周报</div>
+      </div>
     </div>
   </div>
 </header>
 
+<!-- ============ KPI ============ -->
 <div class="wrap">
-  <div class="stats">
-    <div class="stat"><b>6</b><span>核心能力场景</span></div>
-    <div class="stat"><b>8 章 33 条</b><span>2026 警戒规范（试行）已内化</span></div>
-    <div class="stat"><b>579</b><span>服务程序文件（GENEXT 体系）</span></div>
-    <div class="stat"><b>2</b><span>月度 / 周度自动化任务</span></div>
+  <div class="kpis">
+    <div class="kpi"><div class="num" id="kpi-reg">–</div><div class="lbl">法规专栏条目（近2月）</div></div>
+    <div class="kpi alert"><div class="num" id="kpi-high">–</div><div class="lbl">高风险提醒</div></div>
+    <div class="kpi alert"><div class="num" id="kpi-todo">–</div><div class="lbl">待处理体系文件</div></div>
+    <div class="kpi"><div class="num" id="kpi-doc">–</div><div class="lbl">体系文件更新跟踪</div></div>
   </div>
 </div>
 
-<section class="wrap">
-  <div class="sec-tag">CORE CAPABILITIES</div>
-  <h2>六大核心能力</h2>
-  <p class="sec-desc">覆盖质量体系文件全生命周期：从空白文档到可用初稿，从通读找问题到结构化复核。</p>
-  <div class="grid3">
-    <div class="cap"><span class="num">1</span>
-      <h3>程序文件撰写</h3>
-      <p>GENEXT 四级文件架构（QM → PF → SMP/SOP → 记录 R），严格执行编号规则与 8 段式正文结构，配套表单一一对应。</p>
-    </div>
-    <div class="cap"><span class="num">2</span>
-      <h3>验证方案编写与报告审核</h3>
-      <p>方案从空白到可用初稿（ISO 11607 / 11135 / 11137 / YY/T 0033 / GHTF）；报告按五维度复核：方案符合性、数据完整性、偏差与 OOS、结论可追溯、格式与受控。</p>
-    </div>
-    <div class="cap"><span class="num">3</span>
-      <h3>多辖区合规审核与法规追踪</h3>
-      <p>逐条对照 EU MDR、FDA QMSR、NMPA GMP 及 ISO 13485/14971；新法规发布后输出「条款—要求—现状—差距—建议动作」差异比对矩阵与标注条款的修订稿。</p>
-    </div>
-    <div class="cap"><span class="num">4</span>
-      <h3>内审与管理评审支持</h3>
-      <p>ISO 13485 / GMP 全条款审核要点与检查清单，结合上年度不符合项生成针对性提问清单，现场审核后输出初步内审报告——广度由 AI 兜底，判定留给内审员。</p>
-    </div>
-    <div class="cap"><span class="num">5</span>
-      <h3>风险管理文档</h3>
-      <p>按 ISO 14971:2019 起草危害清单、风险管理计划与风险报告：剩余风险声明、综合剩余风险一致性核对、注册申报前自查清单同步生成。</p>
-    </div>
-    <div class="cap"><span class="num">6</span>
-      <h3>产品专项规范</h3>
-      <p>三类无菌：灭菌确认、无菌屏障（GB/T 19633）、浸出物残留（GB/T 14233）、药典无菌/内毒素、冷链验证；有源：电气安全（GB 9706.1）、EMC、软件确认（IEC 62304）。</p>
-    </div>
-  </div>
-</section>
-
-<section class="wrap">
-  <div class="sec-tag">WORKFLOW</div>
-  <h2>三条标准工作流</h2>
-  <p class="sec-desc">撰写、审核、法规追踪三条主线，每条均以「人审发布」收口。</p>
-  <div class="flows">
-    <div class="flow">
-      <h3>A · 撰写流程</h3>
-      <ol>
-        <li>明确文件类型 / 过程域 / 适用市场</li>
-        <li>法规定位，列出强制要求与引用标准</li>
-        <li>按编号规则与 8 段式起草正文</li>
-        <li>实质性判定内容标注「需人工确认」</li>
-        <li>配套记录表单（编号=RXX）</li>
-        <li>检查单自检后交付正文+表单+修订说明</li>
-      </ol>
-    </div>
-    <div class="flow">
-      <h3>B · 审核流程</h3>
-      <ol>
-        <li>识别文件类型、产品线与适用市场</li>
-        <li>五维度复核（报告/记录类）</li>
-        <li>形式审查 → 法规符合性 → 逻辑闭环</li>
-        <li>按 M / S / N 三级输出审核意见</li>
-        <li>每条注明条款号、法规依据与替换文本</li>
-        <li>提示 PF-01(R01) 修订与培训安排</li>
-      </ol>
-    </div>
-    <div class="flow">
-      <h3>C · 法规追踪流程</h3>
-      <ol>
-        <li>通读新法规，输出要点摘要</li>
-        <li>差异比对矩阵（条款—现状—差距—动作）</li>
-        <li>修订稿逐处标注对应法规条款</li>
-        <li>同步 NMPA / FDA / EU 三地口径差异</li>
-        <li>更新受控文件清单与培训需求</li>
-        <li>人审后正式发布生效</li>
-      </ol>
-    </div>
-  </div>
-</section>
-
-<section class="wrap">
-  <div class="sec-tag">AI BOUNDARIES</div>
-  <h2>AI 应用边界（三条铁律）</h2>
-  <div class="boundary">
-    <h3>AI 提升的是效率，质量责任主体不变 —— 面对审计提问时的标准答案</h3>
-    <ul>
-      <li><strong>谁签发，谁负责</strong>：AI 输出一律视为草稿；验证、内审、风险报告的批准与签发必须由授权人员完成——签名即是担责。</li>
-      <li><strong>数据与知识产权合规</strong>：患者信息、未公开技术文档与客户数据不进入公开模型；优先使用企业内部署或合规授权的 AI 环境。</li>
-      <li><strong>记录始终受控</strong>：纳入质量体系的文件走既有受控流程，版本、审批、电子记录与电子签名要求不因使用 AI 而降低。</li>
-    </ul>
-  </div>
-</section>
-
-<section class="wrap">
-  <div class="sec-tag">REGULATORY COVERAGE</div>
-  <h2>法规知识覆盖</h2>
-  <p class="sec-desc">知识库每月自动扫描更新，条款引用真实可查，不确定处明确标注。</p>
-  <div class="regs">
-    <div class="reg"><b>EU MDR (2017/745)</b><span>PMS / PMCF / PSUR / 警戒系统 / EUDAMED / PRRC / 经济运营商义务 · Article 10-92 全景映射</span></div>
-    <div class="reg"><b>FDA QMSR（21 CFR 820 修订版）</b><span>2026-02-02 生效 · MDF 器械主文档 · §820.35 投诉档案 · QSR 术语映射 · 记录随时可查</span></div>
-    <div class="reg"><b>NMPA 医疗器械生产质量管理规范</b><span>2025 年第 107 号 · 无菌/独立软件附录 · 委托生产 · UDI · 注册体系核查指南</span></div>
-    <div class="reg new"><b>医疗器械警戒质量管理规范（试行）</b><span>2026-04-13 发布 · 8 章 33 条 · 17 省试行（含上海）· 警戒计划 / 趋势报告 / 上市后安全性评价</span></div>
-    <div class="reg"><b>ISO 13485:2016 / ISO 14971:2019</b><span>质量管理体系与风险管理全流程 · GB/T 42061 / 42062 对标</span></div>
-    <div class="reg"><b>灭菌与无菌屏障专项</b><span>EN ISO 11135（EO）· EN ISO 11137（辐照，含 2026 新版动态）· GB/T 19633 / EN 868-1</span></div>
-  </div>
-</section>
-
-<section class="wrap">
-  <div class="sec-tag">SELF-EVOLVING LOOP</div>
-  <h2>自动升级闭环</h2>
-  <p class="sec-desc">专家不是静态的：每月结合最新法规 + 实际对话经验自动升级知识库，并同步到 GitHub。</p>
-  <div class="loop">
-    <div class="loop-steps">
-      <span class="node">法规扫描<br><small>NMPA / FDA / EU</small></span><span class="arrow">→</span>
-      <span class="node">对话经验沉淀<br><small>lessons-learned</small></span><span class="arrow">→</span>
-      <span class="node">知识库升级<br><small>版本 +1</small></span><span class="arrow">→</span>
-      <span class="node">法规简报<br><small>AI法规简报/</small></span><span class="arrow">→</span>
-      <span class="node">程序文件改善<br><small>AI改善文件夹/</small></span><span class="arrow">→</span>
-      <span class="node">GitHub 同步<br><small>双远程推送</small></span>
-    </div>
-    <div class="loop-cols">
-      <div class="loop-card">
-        <b>📅 月度任务 · 每月 1 日 08:00</b>
-        <p>扫描三辖区新法规 → 收集上次升级以来的对话内容 → 升级知识库并递增版本 → 生成法规简报 → 扫描程序文件符合性并产出带「变更原因」的改进文件 → 同步 GitHub。</p>
+<!-- ============ TOOLBAR ============ -->
+<div class="toolbar">
+  <div class="wrap">
+    <div class="toolbar-inner">
+      <div class="search-box">
+        <input type="search" id="q" placeholder="搜索法规名称、文件编号、变更点、关键词…">
       </div>
-      <div class="loop-card">
-        <b>📊 周度任务 · 每周四 22:00</b>
-        <p>汇总本周升级与使用情况，自动生成 2~5 页 PPT 周报：升级明细、使用场景分布、质量与合规提示、下周计划。</p>
-      </div>
+      <select class="tool-select" id="source-filter">
+        <option value="">全部来源</option>
+        <option value="nmpa">NMPA（国家药监局）</option>
+        <option value="fda">FDA（美国）</option>
+        <option value="ce">EU/CE（欧盟）</option>
+        <option value="iso">ISO/EN 标准</option>
+        <option value="sh">上海药监局</option>
+      </select>
+      <select class="tool-select" id="sort">
+        <option value="date">按时间排序（最新优先）</option>
+        <option value="risk">按风险等级排序（高→低）</option>
+      </select>
     </div>
+    <div class="chips" id="cat-chips">
+      <div class="chip active" data-cat="all">全部看板</div>
+      <div class="chip" data-cat="reg">📜 法规专栏<span class="cnt" id="cnt-reg"></span></div>
+      <div class="chip" data-cat="news">📰 监管动态<span class="cnt" id="cnt-news"></span></div>
+      <div class="chip" data-cat="alert">⚠️ 审核重大事项<span class="cnt" id="cnt-alert"></span></div>
+      <div class="chip" data-cat="doc">📁 体系文件更新<span class="cnt" id="cnt-doc"></span></div>
+    </div>
+    <div class="result-info" id="result-info"></div>
   </div>
-</section>
+</div>
 
-<section class="wrap">
-  <div class="sec-tag">KNOWLEDGE BASE</div>
-  <h2>内置知识库</h2>
-  <p class="sec-desc">技能 qms-doc-rules：来源于 579 份企业体系文件实测归纳 + 月度法规与对话经验持续沉淀。</p>
-  <table>
-    <tr><th style="width:42%">文件</th><th>内容</th></tr>
-    <tr><td><code>company-doc-rules.md</code></td><td>GENEXT 编号规则、8 段式格式规范、分级审批矩阵、PF-01~41 索引</td></tr>
-    <tr><td><code>regulatory-map.md</code></td><td>EU MDR / FDA QMSR / NMPA（含 2026 警戒规范试行）法规域 → 过程域映射</td></tr>
-    <tr><td><code>ai-quality-workflows.md</code></td><td>六大应用场景工作流与 AI 边界铁律</td></tr>
-    <tr><td><code>lessons-learned.md</code></td><td>月度对话经验沉淀：高频需求、标准答复、判定要点（2026-11 起启用）</td></tr>
-    <tr><td><code>review-checklist.md</code></td><td>撰写自检、合规审核、五维度报告审核、内审与风险文档检查单</td></tr>
-    <tr><td><code>templates/</code></td><td>程序文件正文模板（8 段式）+ 记录表单模板</td></tr>
-  </table>
-</section>
+<!-- ============ CONTENT ============ -->
+<div class="wrap">
 
-<section class="wrap">
-  <div class="sec-tag">TRY ME</div>
-  <h2>试试这样问我</h2>
-  <div class="prompts">
-    <div class="prompt">帮我起草一份医疗器械质量体系控制程序（含配套记录表单）</div>
-    <div class="prompt">按五维度审核这份验证报告 / 程序文件是否符合 EU MDR、FDA QMSR 及 NMPA 要求</div>
-    <div class="prompt">对照《医疗器械警戒质量管理规范（试行）》做差异比对并起草程序修订稿</div>
+  <!-- 法规专栏 -->
+  <div class="section show" data-section="reg">
+    <div class="sec-head"><span class="sec-icon">📜</span><h2>法规专栏</h2><span class="en">定时更新 · 名称 / 发布日期 / 摘要 / 适用领域 / 来源</span></div>
+    <div class="grid" id="reg-list"></div>
   </div>
-</section>
+
+  <!-- 监管动态 -->
+  <div class="section" data-section="news">
+    <div class="sec-head"><span class="sec-icon">📰</span><h2>监管动态</h2><span class="en">与法规相关的新闻与执法动向</span></div>
+    <div class="grid" id="news-list"></div>
+  </div>
+
+  <!-- 审核重大事项 -->
+  <div class="section" data-section="alert">
+    <div class="sec-head"><span class="sec-icon">⚠️</span><h2>审核重大事项提醒</h2><span class="en">国内外合格审核领域 · 影响体系运行的重要信号</span></div>
+    <div class="grid" id="alert-list"></div>
+  </div>
+
+  <!-- 体系文件更新 -->
+  <div class="section" data-section="doc">
+    <div class="sec-head"><span class="sec-icon">📁</span><h2>体系文件更新提示</h2><span class="en">文件名称 / 版本号 / 变更点 / 影响范围 / 处理状态</span></div>
+    <div class="doc-table-wrap">
+      <table class="doc-table">
+        <thead><tr>
+          <th>文件名称</th><th>编号</th><th>版本</th><th>更新时间</th>
+          <th style="min-width:220px">变更点</th><th>影响范围</th><th>状态</th>
+        </tr></thead>
+        <tbody id="doc-tbody"></tbody>
+      </table>
+    </div>
+    <div class="doc-cards" id="doc-cards"></div>
+  </div>
+
+  <div class="empty" id="empty" style="display:none">
+    <div class="e-icon">🔎</div>
+    <div>没有匹配的内容 —— 试试更换关键词或清除筛选条件</div>
+  </div>
+
+  <!-- ============ 关于专家（收起） ============ -->
+  <details class="about">
+    <summary>关于「质规智囊」——这些情报从哪里来？</summary>
+    <div class="about-body">
+      <p>本看板的数据由专家 <b>md-qms-doc-expert（质规智囊）</b> 的月度自动化流程产出：每月 1 日 08:00 自动扫描移植器械相关行业规范及 FDA / CE / NMPA 最新法规 → 升级专家知识库 → 生成法规简报 → 对 <b>D:\github测试文件\R-D\github测试文件\程序文件</b> 全部体系文件做符合性检查 → 改进建议与变更原因存入「AI改善文件夹」并同步本页面。</p>
+      <h4>三条工作流</h4>
+      <div class="flow-chips">
+        <span>A · 撰写起草</span><span>B · 五维度审核</span><span>C · 法规追踪</span>
+      </div>
+      <h4>覆盖法规域</h4>
+      <ul>
+        <li><b>中国</b>：医疗器械生产质量管理规范（2025年第107号）、警戒质量管理规范（试行）、不良事件监测与召回、UDI、行业标准 YY/T 系列</li>
+        <li><b>欧盟</b>：EU MDR (2017/745)、EN ISO 13485 / 11137 / 11135 / 14155 协调标准动态</li>
+        <li><b>美国</b>：FDA QMSR（21 CFR Part 820 修订版）、21 CFR 803/830</li>
+        <li><b>通用</b>：ISO 13485:2016 / ISO 14971:2019 / ICH Q9 / GB 9706.1 等</li>
+      </ul>
+      <div class="rule">⚖️ AI 边界铁律：AI 只负责初稿、差异比对与广度兜底；判定、审批与签字权始终保留给人——谁签发，谁负责。</div>
+    </div>
+  </details>
+</div>
 
 <footer>
   <div class="wrap">
-    <p><b>质规智囊 md-qms-doc-expert v1.2.0</b> · AI 初稿引擎 · 判定权在人</p>
-    <p style="margin-top:8px">GitHub 镜像：<span class="path">R-D/程序专家文件夹/md-qms-doc-expert</span> · 每月 1 日随法规扫描自动更新</p>
-    <p style="margin-top:8px">本页面为专家介绍展示页；专家产出文件均为拟稿，须经企业分级审批后生效。</p>
+    数据来源：NMPA / FDA / EUR-Lex / 上海市药监局官网及月度法规扫描简报 · 内部合规用途<br>
+    质规智囊（md-qms-doc-expert）· 由 WorkBuddy 自动化流程驱动 · 上次人工复核：2026-11-27
   </div>
 </footer>
 
+<script>
+/* ================== 数据区（由月度自动化流程更新） ================== */
+
+/* 法规专栏 */
+const REGULATIONS = [
+  {
+    title: "医疗器械生产质量管理规范（2025年第107号）",
+    org: "国家药监局", source: "nmpa",
+    date: "2025-11-04", effective: "2026-11-01 已施行",
+    summary: "新版 GMP 正式施行，原 2014 年 64 号公告同时废止。风险管理贯穿体系全过程；委托研发、委托生产、外协加工、委托检验全部纳入体系管理；鼓励数智化转型。",
+    scope: ["全部注册人/受托生产", "无菌器械", "有源器械"],
+    level: "high",
+    url: "https://www.nmpa.gov.cn/"
+  },
+  {
+    title: "GMP 检查指导原则（无菌/植入/IVD/定制式义齿，国药监械管〔2026〕16号）",
+    org: "国家药监局", source: "nmpa",
+    date: "2026-10-28", effective: "2026-11-01 施行",
+    summary: "4 个配套检查指导原则，作为生产许可核查与上市后监督检查判定依据。无菌类 216 项（关键 41 / 主要 95 / 一般 80），植入类 220 项（关键 43）。",
+    scope: ["无菌器械", "植入器械", "IVD", "内审检查表"],
+    level: "high",
+    url: "https://www.nmpa.gov.cn/xxgk/fgwj/gzwj/gzwjylqx/"
+  },
+  {
+    title: "医疗器械警戒质量管理规范（试行）",
+    org: "国家药品不良反应监测中心", source: "nmpa",
+    date: "2026-04-13", effective: "17 省试行（含上海）",
+    summary: "8 章 33 条：警戒体系纳入 QMS、警戒工作领导小组、警戒计划（产品范围/数据收集/风险控制/报告）、趋势分析、上市后定期安全更新报告；配套 7 项指南文件。",
+    scope: ["警戒/上市后监督", "上海试点", "注册人"],
+    level: "high",
+    url: "https://www.nmpa.gov.cn/"
+  },
+  {
+    title: "EN ISO 11137-1:2026 辐照灭菌（协调标准更新）",
+    org: "欧盟委员会 · (EU) 2026/2479", source: "iso",
+    date: "2026-11-09", effective: "2026-11-10 生效",
+    summary: "列入 MDR 协调标准清单：辐照灭菌新版可获符合性推定，旧版（2015+A2:2019）保留至 2028-05-10。同批更新 EN ISO 14155:2026（GCP）、EN ISO 10993-6/-7 等。",
+    scope: ["辐照灭菌确认", "三类无菌产品", "欧盟技术文档"],
+    level: "mid",
+    url: "https://eur-lex.europa.eu/eli/dec_impl/2026/2479/oj"
+  },
+  {
+    title: "FDA QMSR（21 CFR Part 820 修订版）",
+    org: "FDA", source: "fda",
+    date: "2024-02-02 发布", effective: "2026-02-02 已生效",
+    summary: "以 ISO 13485:2016 为基础框架 + FDA 附加要求；检查按 Compliance Program 7382.850 六模块风险化执行；内审/供应商审核/管理评审记录不再豁免 FDA 调阅。",
+    scope: ["美国市场", "QMS 全框架", "供应商审核"],
+    level: "mid",
+    url: "https://www.fda.gov/"
+  },
+  {
+    title: "医疗器械临床试验方案前置咨询通告（2026年第40号）",
+    org: "国家药监局", source: "nmpa",
+    date: "2026-11-11", effective: "2027-01-01 起",
+    summary: "三类器械（含 IVD）：已定型、完成必要非临床研究的产品可申请方案前置咨询；境内申请人经省局初核报送器审中心，创新通道优先办理。",
+    scope: ["三类器械", "临床试验", "研发立项"],
+    level: "low",
+    url: "https://www.nmpa.gov.cn/"
+  },
+  {
+    title: "46 项医疗器械行业标准公告（2026年第76号）",
+    org: "国家药监局", source: "nmpa",
+    date: "2026-11", effective: "2027-08-01 实施",
+    summary: "含 YY/T 0804—2026 药液转移器、YY/T 1651.2—2026 机械力介导溶血试验等 46 项 YY/T 标准；涉及输液/药液转移类部件的企业需重点关注 YY/T 0804。",
+    scope: ["行业标准", "输注器械部件", "生物相容性"],
+    level: "low",
+    url: "https://www.nmpa.gov.cn/"
+  },
+  {
+    title: "独立软件 GMP 检查指导原则（国药监械管〔2026〕17号）",
+    org: "国家药监局", source: "nmpa",
+    date: "2026-10-30", effective: "2026-11-01 施行",
+    summary: "独立软件及软件组件检查共 203 项（关键 41 / 主要 94 / 一般 68），替代 2020 年 57 号版。软件生命周期文件需对齐 IEC 62304 / YY/T 0664。",
+    scope: ["独立软件", "软件组件", "软件确认"],
+    level: "mid",
+    url: "https://www.nmpa.gov.cn/"
+  }
+];
+
+/* 监管动态 */
+const NEWS = [
+  {
+    title: "飞行检查通告（2026年第41号）：两企业检验记录造假被责令停产",
+    source: "nmpa", date: "2026-11-17",
+    summary: "天津挚信鸿达、湖南康呈因检验记录造假（修改/删除/复制/编造枸橼酸根离子检验数据）、无菌检验规程缺培养基适用性与方法适用性试验、过期原材料未按不合格品管控，被责令停产。数据可靠性与出厂检验规程条款的反面典型案例。",
+    rel: "新GMP 第5条诚实守信 · QD-SMP-003/004",
+    level: "high"
+  },
+  {
+    title: "上海市深化医疗器械警戒试点工作推进会（96 家注册人参会）",
+    source: "sh", date: "2026-11-02",
+    summary: "明确警戒计划清单化、痕迹化管理；建立全流程主动警戒闭环；定期风险会商；主要负责人第一责任；警戒要求与新 GMP、GB 42062、召回管理融合贯通。",
+    rel: "警戒规范（试行）· PF-17/30/37",
+    level: "high"
+  },
+  {
+    title: "FDA QMSR 生效后首年执法动态",
+    source: "fda", date: "2026-11",
+    summary: "检查模式按 Compliance Program 7382.850 风险化六模块执行；人因工程申报内容最终指南（2026-05）与应用指南（2026-08）相继发布，申报口径需持续跟踪核实。",
+    rel: "PF-41 QMSR 过渡管理",
+    level: "mid"
+  },
+  {
+    title: "欧盟协调标准批量换版：MDR/IVDR 新执行决定落地",
+    source: "ce", date: "2026-11-10",
+    summary: "(EU) 2026/2479 与 (EU) 2026/2481 生效：MDR 新列 9 项协调标准（辐照灭菌、GCP、生物相容性 10993-6/-7、清洗消毒器、小孔连接件等），旧版推定符合至 2028-05-10 撤销。",
+    rel: "EN ISO 11137-1:2026 · CE 技术文档",
+    level: "mid"
+  },
+  {
+    title: "新 GMP 施行首月：差异比对类需求预计成为高频",
+    source: "nmpa", date: "2026-11-01",
+    summary: "新版 GMP 施行后原 64 号公告框架下的程序文件无需全部换版——先做差异比对（风险管理贯穿全过程、委托活动纳入体系、诚实守信条款、质量控制与放行），有差距条款逐个修订并走 PF-01(R01) 修订流程。",
+    rel: "PF-01 文件控制 · 全体系文件",
+    level: "mid"
+  }
+];
+
+/* 审核重大事项提醒 */
+const ALERTS = [
+  {
+    title: "【上海试点】警戒规范落地：警戒计划须清单化、痕迹化管理",
+    source: "sh", date: "2026-11-02",
+    action: "公司注册人主体在上海（17 试行省之一），须评估新增警戒体系文件或修订 PF-17/30/37；建立警戒工作领导小组、全流程主动警戒闭环与定期风险会商机制。",
+    level: "high", deadline: "持续跟踪 · 建议尽快启动差距分析"
+  },
+  {
+    title: "新 GMP 已施行（2026-11-01）：全体系文件差异比对修订",
+    source: "nmpa", date: "2026-11-01",
+    action: "重点核查：风险管理贯穿全过程（PF-25/31）、委托研发/委托生产/外协/委托检验纳入体系（PF-08/PF-11/OD-SMP-007）、诚实守信条款、质量控制与放行（PF-21/24）。有差距条款逐个修订并走 PF-01(R01) 流程，不强制全面换版。",
+    level: "high", deadline: "2027 年内审与管理评审前完成"
+  },
+  {
+    title: "无菌检验规程完整性：缺项即属检查严重缺陷",
+    source: "nmpa", date: "2026-11-17",
+    action: "按 41 号飞行检查反面案例自查：无菌检验相关规程须规定培养基适用性检查、无菌检查方法、灵敏度检查与方法适用性试验；检验记录数据可靠性条款应在 PF-02/PF-21/QD-SMP-003/004 中显性化。",
+    level: "high", deadline: "建议 2026-12 月底前完成自查"
+  },
+  {
+    title: "内审检查表缺口：无菌类 216 项检查指导原则映射",
+    source: "nmpa", date: "2026-10-28",
+    action: "对照无菌检查指导原则（216 项：关键 41/主要 95/一般 80）补充完善内审检查表；独立软件类需另按 203 项软件检查指导原则核对（若适用）。",
+    level: "mid", deadline: "下次内审（PF-23）前完成"
+  },
+  {
+    title: "FDA QMSR 记录调阅风险：内审/供应商审核记录不再豁免",
+    source: "fda", date: "2026-02-02",
+    action: "确认 PF-41 过渡完成情况；内审、供应商审核、管理评审记录须随时可提交 FDA 调阅——检查记录归档完整性与英文摘要准备情况。",
+    level: "mid", deadline: "持续"
+  },
+  {
+    title: "EN ISO 11137-1:2026 版本切换：新验证方案直接引用新版",
+    source: "iso", date: "2026-11-10",
+    action: "新启动的辐照灭菌验证方案（GENEXT-VP 系列、QD-SMP-015/016）直接引用新版标准；存量验证报告不强制追溯，旧版推定符合保留至 2028-05-10。",
+    level: "mid", deadline: "新验证启动时生效"
+  },
+  {
+    title: "三类器械临床试验方案前置咨询（2027-01-01 起）",
+    source: "nmpa", date: "2026-11-11",
+    action: "研发立项阶段评估是否利用前置咨询通道（境内经省局初核报器审中心，创新通道优先）；RD-SMP-003 临床试验规程需补充接口条款。",
+    level: "low", deadline: "2027-01-01 前"
+  }
+];
+
+/* 体系文件更新提示 */
+const DOCS = [
+  {
+    name: "文件控制程序", no: "GENEXT-PF-01", ver: "V03 → V04", date: "2026-11-20",
+    change: "新增 AI 辅助起草场景的记录受控要求：AI 生成内容须标注、人工复核后方可入受控体系（对齐 AI 边界铁律）",
+    impact: "全体系文件 · 所有起草/修订流程", status: "todo", level: "high"
+  },
+  {
+    name: "质量事故与不良事件控制", no: "GENEXT-PF-17", ver: "V02 → V03", date: "2026-11-20",
+    change: "融合警戒质量管理规范（试行）：新增警戒计划条款（产品范围、数据收集、风险控制、报告）与上海试点清单化要求",
+    impact: "警戒体系 · 质量部 · 注册部", status: "todo", level: "high"
+  },
+  {
+    name: "实验室管理规程 / 检验操作规程", no: "QD-SMP-003 / 004", ver: "待修订", date: "2026-11-20",
+    change: "补充无菌检验规程缺项：培养基适用性检查、灵敏度检查、方法适用性试验；显性化检验记录数据可靠性条款（原始记录更改规则、审计追踪、检验人员授权）",
+    impact: "质量控制 · 无菌产品出厂检验", status: "todo", level: "high"
+  },
+  {
+    name: "警戒系统", no: "GENEXT-PF-30", ver: "V02 → V03", date: "2026-11-20",
+    change: "对照警戒规范 8 章 33 条差异比对：警戒部门与警戒负责人职责（§10-12）、趋势分析与趋势报告（§24）接口补充",
+    impact: "上市后监督 · EU MDR Art. 87-92 接口", status: "doing", level: "mid"
+  },
+  {
+    name: "PSUR 与趋势报告", no: "GENEXT-PF-33", ver: "V02 → V03", date: "2026-11-20",
+    change: "引用《定期安全更新报告撰写指南（试行）》《安全趋势分析报告》配套文件；对齐 EU PSUR（Art.86）与 NMPA 定期风险评价双轨要求",
+    impact: "定期报告 · 多辖区一致性", status: "doing", level: "mid"
+  },
+  {
+    name: "内部审核", no: "GENEXT-PF-23", ver: "V02 → V03", date: "2026-11-20",
+    change: "内审检查表补充无菌类 216 项检查指导原则映射；新增独立软件 203 项映射（如适用）",
+    impact: "内审计划 · 全过程域", status: "todo", level: "mid"
+  },
+  {
+    name: "FDA QMSR 合规与过渡管理", no: "GENEXT-PF-41", ver: "V02 已发布", date: "2026-02-02",
+    change: "完成 QSR→QMSR 术语映射（DHF/DMR/DHR → ISO 9000:2015 术语）、投诉档案、记录随时可查、MDF 接口条款",
+    impact: "美国市场 · FDA 检查应对", status: "done", level: "mid"
+  },
+  {
+    name: "委外灭菌确认 / 过程验证", no: "QD-SMP-015 / 016", ver: "待修订", date: "2026-11-20",
+    change: "辐照灭菌标准引用版本更新至 EN ISO 11137-1:2026（2026-11-10 起新版可获符合性推定）；新启动验证方案直接引用新版",
+    impact: "三类无菌产品 · 灭菌验证", status: "todo", level: "mid"
+  },
+  {
+    name: "质量记录", no: "GENEXT-PF-02", ver: "待修订", date: "2026-11-20",
+    change: "数据可靠性显性化：检验原始记录更改规则、电子记录审计追踪要求、记录修改/删除/复制/编造禁止条款（飞行检查 41 号反面案例）",
+    impact: "全部记录类表单 · 检验记录", status: "todo", level: "high"
+  }
+];
+
+/* ================== 渲染逻辑 ================== */
+const SRC_LABEL = { nmpa: ["src-nmpa","NMPA"], fda: ["src-fda","FDA"], ce: ["src-ce","EU/CE"], iso: ["src-iso","ISO/EN"], sh: ["src-sh","上海药监局"] };
+const ST_LABEL = { todo: ["st-todo","⏳ 待处理"], doing: ["st-doing","🔧 处理中"], done: ["st-done","✅ 已完成"] };
+const LV_LABEL = { high: ["lv-high","高"], mid: ["lv-mid","中"], low: ["lv-low","低"] };
+const LV_ORDER = { high: 0, mid: 1, low: 2 };
+
+function tagSrc(s){ const [cls,txt]=SRC_LABEL[s]; return `<span class="tag ${cls}">${txt}</span>`; }
+function tagScope(t){ return `<span class="tag scope">${t}</span>`; }
+function tagRel(t){ return `<span class="tag rel">🔗 ${t}</span>`; }
+function badgeSt(s){ const [cls,txt]=ST_LABEL[s]; return `<span class="st ${cls}">${txt}</span>`; }
+function badgeLv(l){ const [cls,txt]=LV_LABEL[l]; return `<span class="lv ${cls}" title="风险等级">${txt}风险</span>`; }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+function matchQ(item, fields, q){
+  if(!q) return true;
+  q = q.toLowerCase();
+  return fields.some(f => String(item[f]||"").toLowerCase().includes(q)) ||
+         (item.scope||[]).some(s=>String(s).toLowerCase().includes(q)) ||
+         String(item.rel||"").toLowerCase().includes(q);
+}
+
+function riskSort(a,b){
+  if(sortMode === "risk"){
+    if(LV_ORDER[a.level] !== LV_ORDER[b.level]) return LV_ORDER[a.level]-LV_ORDER[b.level];
+  }
+  return String(b.date).localeCompare(String(a.date));
+}
+
+/* ---- renderers ---- */
+function renderReg(list){
+  return list.map(r => `
+    <div class="card risk-${r.level}">
+      <div class="card-top">
+        <h3>${r.url && r.url!=="#" ? `<a href="${r.url}" target="_blank" rel="noopener">${esc(r.title)}</a>` : esc(r.title)}</h3>
+        ${badgeLv(r.level)}
+      </div>
+      <div class="summary">${esc(r.summary)}</div>
+      <div class="date-line">发布机构：<b>${esc(r.org)}</b> · 发布：<b>${r.date}</b> · 生效：<b>${esc(r.effective)}</b></div>
+      <div class="meta">${tagSrc(r.source)}${(r.scope||[]).map(tagScope).join("")}</div>
+    </div>`).join("");
+}
+
+function renderNews(list){
+  return list.map(n => `
+    <div class="card risk-${n.level}">
+      <div class="card-top">
+        <h3>${esc(n.title)}</h3>
+        ${badgeLv(n.level)}
+      </div>
+      <div class="summary">${esc(n.summary)}</div>
+      <div class="date-line">📅 <b>${n.date}</b></div>
+      <div class="meta">${tagSrc(n.source)}${n.rel ? tagRel(n.rel) : ""}</div>
+    </div>`).join("");
+}
+
+function renderAlert(list){
+  return list.map(a => `
+    <div class="card risk-${a.level}">
+      <div class="card-top">
+        <h3>${esc(a.title)}</h3>
+        ${badgeLv(a.level)}
+      </div>
+      <div class="summary"><b>📌 建议行动：</b>${esc(a.action)}</div>
+      <div class="date-line">⏱ 时限：<b>${esc(a.deadline)}</b></div>
+      <div class="meta">${tagSrc(a.source)}</div>
+    </div>`).join("");
+}
+
+function renderDocsTable(list){
+  return list.map(d => `
+    <tr>
+      <td><span class="fname">${esc(d.name)}</span><br><span class="fno">${esc(d.no)}</span></td>
+      <td>${esc(d.ver)}</td>
+      <td style="white-space:nowrap">${d.date}</td>
+      <td class="chg">${esc(d.change)}</td>
+      <td class="impact">${esc(d.impact)}</td>
+      <td style="white-space:nowrap">${badgeSt(d.status)}<br>${badgeLv(d.level)}</td>
+    </tr>`).join("");
+}
+
+function renderDocsCards(list){
+  return list.map(d => `
+    <div class="doc-card">
+      <div class="row1">
+        <div><span class="fname">${esc(d.name)}</span><br><span class="fno">${esc(d.no)}</span></div>
+        <div>${badgeSt(d.status)}</div>
+      </div>
+      <div class="chg"><b>变更点：</b>${esc(d.change)}</div>
+      <div class="row3">
+        <span>${esc(d.ver)}</span> · <span>${d.date}</span> · ${badgeLv(d.level)}
+      </div>
+      <div class="row3">影响范围：${esc(d.impact)}</div>
+    </div>`).join("");
+}
+
+/* ---- filtering & state ---- */
+let activeCat = "all";
+let sourceFilter = "";
+let sortMode = "date";
+let query = "";
+
+function apply(){
+  const lists = {
+    reg:  REGULATIONS.filter(r => matchQ(r, ["title","org","summary","date","effective"], query)),
+    news: NEWS.filter(n => matchQ(n, ["title","summary","date","rel"], query)),
+    alert:ALERTS.filter(a => matchQ(a, ["title","action","deadline"], query)),
+    doc:  DOCS.filter(d => matchQ(d, ["name","no","ver","change","impact","date"], query))
+  };
+  if(sourceFilter){
+    Object.keys(lists).forEach(k => lists[k] = lists[k].filter(x => x.source === sourceFilter));
+  }
+  lists.reg.sort(riskSort); lists.news.sort(riskSort); lists.alert.sort(riskSort); lists.doc.sort(riskSort);
+
+  document.getElementById("reg-list").innerHTML = renderReg(lists.reg);
+  document.getElementById("news-list").innerHTML = renderNews(lists.news);
+  document.getElementById("alert-list").innerHTML = renderAlert(lists.alert);
+  document.getElementById("doc-tbody").innerHTML = renderDocsTable(lists.doc);
+  document.getElementById("doc-cards").innerHTML = renderDocsCards(lists.doc);
+
+  const show = c => activeCat === "all" || activeCat === c;
+  document.querySelectorAll(".section").forEach(sec => {
+    const key = sec.dataset.section;
+    const vis = show(key) && lists[key].length > 0;
+    sec.classList.toggle("show", vis);
+  });
+  const total = lists.reg.length + lists.news.length + lists.alert.length + lists.doc.length;
+  document.getElementById("empty").style.display = total === 0 ? "block" : "none";
+
+  const parts = [];
+  if(lists.reg.length) parts.push(`法规 ${lists.reg.length}`);
+  if(lists.news.length) parts.push(`动态 ${lists.news.length}`);
+  if(lists.alert.length) parts.push(`事项 ${lists.alert.length}`);
+  if(lists.doc.length) parts.push(`文件 ${lists.doc.length}`);
+  document.getElementById("result-info").innerHTML =
+    total === 0 ? "" : `共匹配 <b>${total}</b> 条：${parts.join(" · ")}`;
+}
+
+/* KPI */
+function renderKpi(){
+  document.getElementById("kpi-reg").textContent = REGULATIONS.length;
+  const high = ALERTS.filter(a=>a.level==="high").length + DOCS.filter(d=>d.level==="high"&&d.status!=="done").length;
+  document.getElementById("kpi-high").textContent = high;
+  document.getElementById("kpi-todo").textContent = DOCS.filter(d=>d.status==="todo").length;
+  document.getElementById("kpi-doc").textContent = DOCS.length;
+  document.getElementById("cnt-reg").textContent = REGULATIONS.length;
+  document.getElementById("cnt-news").textContent = NEWS.length;
+  document.getElementById("cnt-alert").textContent = ALERTS.length;
+  document.getElementById("cnt-doc").textContent = DOCS.length;
+}
+
+/* events */
+document.getElementById("q").addEventListener("input", e => { query = e.target.value.trim(); apply(); });
+document.getElementById("source-filter").addEventListener("change", e => { sourceFilter = e.target.value; apply(); });
+document.getElementById("sort").addEventListener("change", e => { sortMode = e.target.value; apply(); });
+document.getElementById("cat-chips").addEventListener("click", e => {
+  const chip = e.target.closest(".chip"); if(!chip) return;
+  document.querySelectorAll("#cat-chips .chip").forEach(c=>c.classList.remove("active"));
+  chip.classList.add("active");
+  activeCat = chip.dataset.cat;
+  apply();
+});
+
+renderKpi();
+apply();
+</script>
 </body>
 </html>
