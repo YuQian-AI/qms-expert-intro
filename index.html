@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>质规智囊 · 医疗器械质量体系文件专家</title>
+<style>
+  :root {
+    --primary: #0e9f6e;
+    --primary-dark: #046c4e;
+    --primary-light: #e6f7f0;
+    --ink: #1a2332;
+    --ink-2: #4a5568;
+    --ink-3: #718096;
+    --bg: #f5f7f9;
+    --card: #ffffff;
+    --line: #e2e8f0;
+    --amber: #b7791f;
+    --amber-bg: #fef6e0;
+    --blue: #2b6cb0;
+    --blue-bg: #ebf4ff;
+    --red: #c53030;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.7;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+  /* Hero */
+  header {
+    background: linear-gradient(135deg, #053e2e 0%, #046c4e 55%, #0e9f6e 100%);
+    color: #fff;
+    padding: 64px 0 72px;
+    position: relative;
+    overflow: hidden;
+  }
+  header::after {
+    content: "";
+    position: absolute; right: -80px; top: -80px;
+    width: 340px; height: 340px; border-radius: 50%;
+    background: rgba(255,255,255,.06);
+  }
+  header::before {
+    content: "";
+    position: absolute; right: 90px; bottom: -120px;
+    width: 260px; height: 260px; border-radius: 50%;
+    background: rgba(255,255,255,.05);
+  }
+  .badge {
+    display: inline-block; background: rgba(255,255,255,.16);
+    border: 1px solid rgba(255,255,255,.35);
+    padding: 4px 14px; border-radius: 999px;
+    font-size: 13px; letter-spacing: 1px; margin-bottom: 18px;
+  }
+  h1 { font-size: 44px; letter-spacing: 2px; margin-bottom: 8px; }
+  .subtitle { font-size: 19px; opacity: .92; margin-bottom: 22px; }
+  .motto {
+    font-size: 16px; background: rgba(0,0,0,.18);
+    display: inline-block; padding: 10px 22px; border-radius: 10px;
+    border-left: 4px solid #f6e05e;
+  }
+  .hero-meta { display: flex; gap: 14px; margin-top: 30px; flex-wrap: wrap; }
+  .hero-meta span {
+    background: rgba(255,255,255,.13); border: 1px solid rgba(255,255,255,.28);
+    padding: 6px 16px; border-radius: 8px; font-size: 13.5px;
+  }
+
+  /* Sections */
+  section { padding: 52px 0 8px; }
+  .sec-tag {
+    color: var(--primary-dark); font-weight: 700; font-size: 13px;
+    letter-spacing: 2px; text-transform: uppercase;
+  }
+  h2 { font-size: 27px; margin: 6px 0 6px; }
+  .sec-desc { color: var(--ink-3); font-size: 15px; margin-bottom: 26px; }
+
+  /* Stat strip */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: -42px; position: relative; z-index: 2; }
+  .stat {
+    background: var(--card); border-radius: 14px; padding: 18px 20px;
+    box-shadow: 0 6px 20px rgba(10,60,40,.10); text-align: center;
+    border-top: 3px solid var(--primary);
+  }
+  .stat b { display: block; font-size: 25px; color: var(--primary-dark); }
+  .stat span { font-size: 13px; color: var(--ink-3); }
+
+  /* Capability cards */
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .cap {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 22px 22px 18px; transition: transform .15s, box-shadow .15s;
+  }
+  .cap:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(10,60,40,.10); }
+  .cap .num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 34px; height: 34px; border-radius: 9px;
+    background: var(--primary-light); color: var(--primary-dark);
+    font-weight: 800; font-size: 15px; margin-bottom: 12px;
+  }
+  .cap h3 { font-size: 16.5px; margin-bottom: 8px; }
+  .cap p { font-size: 13.5px; color: var(--ink-2); }
+
+  /* Workflow */
+  .flows { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .flow { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
+  .flow h3 { font-size: 16px; color: var(--primary-dark); margin-bottom: 12px; }
+  .flow ol { padding-left: 0; list-style: none; counter-reset: step; }
+  .flow li {
+    counter-increment: step; font-size: 13.5px; color: var(--ink-2);
+    padding: 7px 0 7px 34px; position: relative; border-bottom: 1px dashed var(--line);
+  }
+  .flow li:last-child { border-bottom: none; }
+  .flow li::before {
+    content: counter(step);
+    position: absolute; left: 0; top: 8px;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--primary); color: #fff; font-size: 12px;
+    display: flex; align-items: center; justify-content: center; font-weight: 700;
+  }
+
+  /* Boundaries */
+  .boundary {
+    background: var(--amber-bg); border: 1px solid #f0d9a6; border-radius: 14px;
+    padding: 26px 28px; margin-top: 4px;
+  }
+  .boundary h3 { color: var(--amber); font-size: 17px; margin-bottom: 14px; }
+  .boundary ul { list-style: none; }
+  .boundary li { padding: 8px 0 8px 30px; position: relative; font-size: 14.5px; color: var(--ink-2); }
+  .boundary li strong { color: var(--ink); }
+  .boundary li::before {
+    content: "⚖"; position: absolute; left: 2px; color: var(--amber);
+  }
+
+  /* Regulatory */
+  .regs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .reg { background: var(--card); border-radius: 12px; padding: 16px 18px; border-left: 4px solid var(--blue); }
+  .reg b { font-size: 14.5px; display: block; margin-bottom: 4px; }
+  .reg span { font-size: 12.5px; color: var(--ink-3); }
+  .reg.new { border-left-color: var(--red); }
+  .reg.new b::after {
+    content: "NEW"; font-size: 10px; color: #fff; background: var(--red);
+    padding: 1px 7px; border-radius: 4px; margin-left: 8px; vertical-align: 2px;
+  }
+
+  /* Automation loop */
+  .loop { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 26px 28px; }
+  .loop-steps { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 20px; }
+  .loop-steps .node {
+    background: var(--primary-light); color: var(--primary-dark);
+    font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 9px;
+  }
+  .loop-steps .arrow { color: var(--ink-3); font-weight: 700; }
+  .loop-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .loop-card { background: var(--bg); border-radius: 12px; padding: 16px 18px; }
+  .loop-card b { font-size: 14px; color: var(--primary-dark); }
+  .loop-card p { font-size: 13px; color: var(--ink-2); margin-top: 6px; }
+
+  /* Knowledge table */
+  table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 12px; overflow: hidden; box-shadow: 0 1px 6px rgba(0,0,0,.05); }
+  th { background: var(--primary-dark); color: #fff; text-align: left; padding: 11px 16px; font-size: 13.5px; font-weight: 600; }
+  td { padding: 11px 16px; border-bottom: 1px solid var(--line); font-size: 13.5px; color: var(--ink-2); }
+  tr:last-child td { border-bottom: none; }
+  td code {
+    background: var(--primary-light); color: var(--primary-dark);
+    padding: 2px 9px; border-radius: 6px; font-size: 12px; font-family: Consolas, monospace;
+  }
+
+  /* Quick prompts */
+  .prompts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .prompt {
+    background: var(--blue-bg); border: 1px solid #c3d9f5; border-radius: 12px;
+    padding: 16px 18px; font-size: 13.5px; color: var(--ink); position: relative;
+  }
+  .prompt::before { content: "💬 "; }
+
+  footer {
+    margin-top: 56px; background: #0d1f18; color: #a8c5b8;
+    padding: 30px 0; font-size: 13px; text-align: center;
+  }
+  footer b { color: #fff; }
+  footer .path { font-family: Consolas, monospace; background: rgba(255,255,255,.08); padding: 2px 8px; border-radius: 5px; }
+
+  @media (max-width: 860px) {
+    .stats, .grid3, .flows, .regs, .prompts { grid-template-columns: 1fr 1fr; }
+    .loop-cols { grid-template-columns: 1fr; }
+    h1 { font-size: 34px; }
+  }
+  @media (max-width: 560px) {
+    .stats, .grid3, .flows, .regs, .prompts { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="badge">WORKBUDDY 专家 · AGENT 型</div>
+    <h1>质规智囊</h1>
+    <div class="subtitle">医疗器械质量体系文件与质量文档专家 · Medical Device QMS Documentation Expert</div>
+    <div class="motto">让 AI 写初稿、查差异、兜广度，把判断、判定与签字留给人。</div>
+    <div class="hero-meta">
+      <span>版本 v1.2.0</span>
+      <span>分类：项目质量 / 质量保障</span>
+      <span>服务：三类无菌（器官保存液）· 有源医疗器械</span>
+      <span>覆盖：NMPA · FDA QMSR · EU MDR</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="stats">
+    <div class="stat"><b>6</b><span>核心能力场景</span></div>
+    <div class="stat"><b>8 章 33 条</b><span>2026 警戒规范（试行）已内化</span></div>
+    <div class="stat"><b>579</b><span>服务程序文件（GENEXT 体系）</span></div>
+    <div class="stat"><b>2</b><span>月度 / 周度自动化任务</span></div>
+  </div>
+</div>
+
+<section class="wrap">
+  <div class="sec-tag">CORE CAPABILITIES</div>
+  <h2>六大核心能力</h2>
+  <p class="sec-desc">覆盖质量体系文件全生命周期：从空白文档到可用初稿，从通读找问题到结构化复核。</p>
+  <div class="grid3">
+    <div class="cap"><span class="num">1</span>
+      <h3>程序文件撰写</h3>
+      <p>GENEXT 四级文件架构（QM → PF → SMP/SOP → 记录 R），严格执行编号规则与 8 段式正文结构，配套表单一一对应。</p>
+    </div>
+    <div class="cap"><span class="num">2</span>
+      <h3>验证方案编写与报告审核</h3>
+      <p>方案从空白到可用初稿（ISO 11607 / 11135 / 11137 / YY/T 0033 / GHTF）；报告按五维度复核：方案符合性、数据完整性、偏差与 OOS、结论可追溯、格式与受控。</p>
+    </div>
+    <div class="cap"><span class="num">3</span>
+      <h3>多辖区合规审核与法规追踪</h3>
+      <p>逐条对照 EU MDR、FDA QMSR、NMPA GMP 及 ISO 13485/14971；新法规发布后输出「条款—要求—现状—差距—建议动作」差异比对矩阵与标注条款的修订稿。</p>
+    </div>
+    <div class="cap"><span class="num">4</span>
+      <h3>内审与管理评审支持</h3>
+      <p>ISO 13485 / GMP 全条款审核要点与检查清单，结合上年度不符合项生成针对性提问清单，现场审核后输出初步内审报告——广度由 AI 兜底，判定留给内审员。</p>
+    </div>
+    <div class="cap"><span class="num">5</span>
+      <h3>风险管理文档</h3>
+      <p>按 ISO 14971:2019 起草危害清单、风险管理计划与风险报告：剩余风险声明、综合剩余风险一致性核对、注册申报前自查清单同步生成。</p>
+    </div>
+    <div class="cap"><span class="num">6</span>
+      <h3>产品专项规范</h3>
+      <p>三类无菌：灭菌确认、无菌屏障（GB/T 19633）、浸出物残留（GB/T 14233）、药典无菌/内毒素、冷链验证；有源：电气安全（GB 9706.1）、EMC、软件确认（IEC 62304）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap">
+  <div class="sec-tag">WORKFLOW</div>
+  <h2>三条标准工作流</h2>
+  <p class="sec-desc">撰写、审核、法规追踪三条主线，每条均以「人审发布」收口。</p>
+  <div class="flows">
+    <div class="flow">
+      <h3>A · 撰写流程</h3>
+      <ol>
+        <li>明确文件类型 / 过程域 / 适用市场</li>
+        <li>法规定位，列出强制要求与引用标准</li>
+        <li>按编号规则与 8 段式起草正文</li>
+        <li>实质性判定内容标注「需人工确认」</li>
+        <li>配套记录表单（编号=RXX）</li>
+        <li>检查单自检后交付正文+表单+修订说明</li>
+      </ol>
+    </div>
+    <div class="flow">
+      <h3>B · 审核流程</h3>
+      <ol>
+        <li>识别文件类型、产品线与适用市场</li>
+        <li>五维度复核（报告/记录类）</li>
+        <li>形式审查 → 法规符合性 → 逻辑闭环</li>
+        <li>按 M / S / N 三级输出审核意见</li>
+        <li>每条注明条款号、法规依据与替换文本</li>
+        <li>提示 PF-01(R01) 修订与培训安排</li>
+      </ol>
+    </div>
+    <div class="flow">
+      <h3>C · 法规追踪流程</h3>
+      <ol>
+        <li>通读新法规，输出要点摘要</li>
+        <li>差异比对矩阵（条款—现状—差距—动作）</li>
+        <li>修订稿逐处标注对应法规条款</li>
+        <li>同步 NMPA / FDA / EU 三地口径差异</li>
+        <li>更新受控文件清单与培训需求</li>
+        <li>人审后正式发布生效</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="wrap">
+  <div class="sec-tag">AI BOUNDARIES</div>
+  <h2>AI 应用边界（三条铁律）</h2>
+  <div class="boundary">
+    <h3>AI 提升的是效率，质量责任主体不变 —— 面对审计提问时的标准答案</h3>
+    <ul>
+      <li><strong>谁签发，谁负责</strong>：AI 输出一律视为草稿；验证、内审、风险报告的批准与签发必须由授权人员完成——签名即是担责。</li>
+      <li><strong>数据与知识产权合规</strong>：患者信息、未公开技术文档与客户数据不进入公开模型；优先使用企业内部署或合规授权的 AI 环境。</li>
+      <li><strong>记录始终受控</strong>：纳入质量体系的文件走既有受控流程，版本、审批、电子记录与电子签名要求不因使用 AI 而降低。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="wrap">
+  <div class="sec-tag">REGULATORY COVERAGE</div>
+  <h2>法规知识覆盖</h2>
+  <p class="sec-desc">知识库每月自动扫描更新，条款引用真实可查，不确定处明确标注。</p>
+  <div class="regs">
+    <div class="reg"><b>EU MDR (2017/745)</b><span>PMS / PMCF / PSUR / 警戒系统 / EUDAMED / PRRC / 经济运营商义务 · Article 10-92 全景映射</span></div>
+    <div class="reg"><b>FDA QMSR（21 CFR 820 修订版）</b><span>2026-02-02 生效 · MDF 器械主文档 · §820.35 投诉档案 · QSR 术语映射 · 记录随时可查</span></div>
+    <div class="reg"><b>NMPA 医疗器械生产质量管理规范</b><span>2025 年第 107 号 · 无菌/独立软件附录 · 委托生产 · UDI · 注册体系核查指南</span></div>
+    <div class="reg new"><b>医疗器械警戒质量管理规范（试行）</b><span>2026-04-13 发布 · 8 章 33 条 · 17 省试行（含上海）· 警戒计划 / 趋势报告 / 上市后安全性评价</span></div>
+    <div class="reg"><b>ISO 13485:2016 / ISO 14971:2019</b><span>质量管理体系与风险管理全流程 · GB/T 42061 / 42062 对标</span></div>
+    <div class="reg"><b>灭菌与无菌屏障专项</b><span>EN ISO 11135（EO）· EN ISO 11137（辐照，含 2026 新版动态）· GB/T 19633 / EN 868-1</span></div>
+  </div>
+</section>
+
+<section class="wrap">
+  <div class="sec-tag">SELF-EVOLVING LOOP</div>
+  <h2>自动升级闭环</h2>
+  <p class="sec-desc">专家不是静态的：每月结合最新法规 + 实际对话经验自动升级知识库，并同步到 GitHub。</p>
+  <div class="loop">
+    <div class="loop-steps">
+      <span class="node">法规扫描<br><small>NMPA / FDA / EU</small></span><span class="arrow">→</span>
+      <span class="node">对话经验沉淀<br><small>lessons-learned</small></span><span class="arrow">→</span>
+      <span class="node">知识库升级<br><small>版本 +1</small></span><span class="arrow">→</span>
+      <span class="node">法规简报<br><small>AI法规简报/</small></span><span class="arrow">→</span>
+      <span class="node">程序文件改善<br><small>AI改善文件夹/</small></span><span class="arrow">→</span>
+      <span class="node">GitHub 同步<br><small>双远程推送</small></span>
+    </div>
+    <div class="loop-cols">
+      <div class="loop-card">
+        <b>📅 月度任务 · 每月 1 日 08:00</b>
+        <p>扫描三辖区新法规 → 收集上次升级以来的对话内容 → 升级知识库并递增版本 → 生成法规简报 → 扫描程序文件符合性并产出带「变更原因」的改进文件 → 同步 GitHub。</p>
+      </div>
+      <div class="loop-card">
+        <b>📊 周度任务 · 每周四 22:00</b>
+        <p>汇总本周升级与使用情况，自动生成 2~5 页 PPT 周报：升级明细、使用场景分布、质量与合规提示、下周计划。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap">
+  <div class="sec-tag">KNOWLEDGE BASE</div>
+  <h2>内置知识库</h2>
+  <p class="sec-desc">技能 qms-doc-rules：来源于 579 份企业体系文件实测归纳 + 月度法规与对话经验持续沉淀。</p>
+  <table>
+    <tr><th style="width:42%">文件</th><th>内容</th></tr>
+    <tr><td><code>company-doc-rules.md</code></td><td>GENEXT 编号规则、8 段式格式规范、分级审批矩阵、PF-01~41 索引</td></tr>
+    <tr><td><code>regulatory-map.md</code></td><td>EU MDR / FDA QMSR / NMPA（含 2026 警戒规范试行）法规域 → 过程域映射</td></tr>
+    <tr><td><code>ai-quality-workflows.md</code></td><td>六大应用场景工作流与 AI 边界铁律</td></tr>
+    <tr><td><code>lessons-learned.md</code></td><td>月度对话经验沉淀：高频需求、标准答复、判定要点（2026-11 起启用）</td></tr>
+    <tr><td><code>review-checklist.md</code></td><td>撰写自检、合规审核、五维度报告审核、内审与风险文档检查单</td></tr>
+    <tr><td><code>templates/</code></td><td>程序文件正文模板（8 段式）+ 记录表单模板</td></tr>
+  </table>
+</section>
+
+<section class="wrap">
+  <div class="sec-tag">TRY ME</div>
+  <h2>试试这样问我</h2>
+  <div class="prompts">
+    <div class="prompt">帮我起草一份医疗器械质量体系控制程序（含配套记录表单）</div>
+    <div class="prompt">按五维度审核这份验证报告 / 程序文件是否符合 EU MDR、FDA QMSR 及 NMPA 要求</div>
+    <div class="prompt">对照《医疗器械警戒质量管理规范（试行）》做差异比对并起草程序修订稿</div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p><b>质规智囊 md-qms-doc-expert v1.2.0</b> · AI 初稿引擎 · 判定权在人</p>
+    <p style="margin-top:8px">GitHub 镜像：<span class="path">R-D/程序专家文件夹/md-qms-doc-expert</span> · 每月 1 日随法规扫描自动更新</p>
+    <p style="margin-top:8px">本页面为专家介绍展示页；专家产出文件均为拟稿，须经企业分级审批后生效。</p>
+  </div>
+</footer>
+
+</body>
+</html>
