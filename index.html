@@ -156,6 +156,15 @@
   .tag.scope { background: #f1f5f9; color: var(--ink-2); }
   .tag.rel { background: var(--blue-bg); color: var(--blue); }
 
+  .link-btn {
+    display: inline-block; padding: 3px 12px; border-radius: 8px;
+    border: 1px solid var(--primary); color: var(--primary-dark);
+    background: var(--primary-light);
+    font-size: 12.5px; text-decoration: none; white-space: nowrap;
+    transition: all .15s; cursor: pointer;
+  }
+  .link-btn:hover { background: var(--primary); color: #fff; }
+
   .st { display: inline-block; padding: 2px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; white-space: nowrap; }
   .st-todo { background: var(--red-bg); color: var(--red); }
   .st-doing { background: var(--amber-bg); color: var(--amber); }
@@ -309,6 +318,7 @@
   <!-- 法规专栏 -->
   <div class="section show" data-section="reg">
     <div class="sec-head"><span class="sec-icon">📜</span><h2>法规专栏</h2><span class="en">定时更新 · 名称 / 发布日期 / 摘要 / 适用领域 / 来源</span></div>
+    <div class="result-info" style="margin:0 0 12px">💡 点击卡片下方「<b>原文 ↗</b>」按钮可在浏览器新标签页打开来源网页；药监局官网设有访问防护，如遇打不开请换用国内网络或稍后重试。</div>
     <div class="grid" id="reg-list"></div>
   </div>
 
@@ -429,7 +439,7 @@ const REGULATIONS = [
     summary: "三类器械（含 IVD）：已定型、完成必要非临床研究的产品可申请方案前置咨询；境内申请人经省局初核报送器审中心，创新通道优先办理。",
     scope: ["三类器械", "临床试验", "研发立项"],
     level: "low",
-    url: "https://www.nmpa.gov.cn/"
+    url: "https://www.nmpa.gov.cn/xxgk/ggtg/ylqxggtg/ylqxqtggtg/20261116092706144.html"
   },
   {
     title: "46 项医疗器械行业标准公告（2026年第76号）",
@@ -447,7 +457,7 @@ const REGULATIONS = [
     summary: "独立软件及软件组件检查共 203 项（关键 41 / 主要 94 / 一般 68），替代 2020 年 57 号版。软件生命周期文件需对齐 IEC 62304 / YY/T 0664。",
     scope: ["独立软件", "软件组件", "软件确认"],
     level: "mid",
-    url: "https://www.nmpa.gov.cn/"
+    url: "https://www.nmpa.gov.cn/xxgk/fgwj/gzwj/gzwjylqx/20261030165430153.html"
   }
 ];
 
@@ -458,14 +468,16 @@ const NEWS = [
     source: "nmpa", date: "2026-11-17",
     summary: "天津挚信鸿达、湖南康呈因检验记录造假（修改/删除/复制/编造枸橼酸根离子检验数据）、无菌检验规程缺培养基适用性与方法适用性试验、过期原材料未按不合格品管控，被责令停产。数据可靠性与出厂检验规程条款的反面典型案例。",
     rel: "新GMP 第5条诚实守信 · QD-SMP-003/004",
-    level: "high"
+    level: "high",
+    url: "https://www.nmpa.gov.cn/ylqx/ylqxfxjc/20261119160953139.html"
   },
   {
     title: "上海市深化医疗器械警戒试点工作推进会（96 家注册人参会）",
     source: "sh", date: "2026-11-02",
     summary: "明确警戒计划清单化、痕迹化管理；建立全流程主动警戒闭环；定期风险会商；主要负责人第一责任；警戒要求与新 GMP、GB 42062、召回管理融合贯通。",
     rel: "警戒规范（试行）· PF-17/30/37",
-    level: "high"
+    level: "high",
+    url: "https://www.shanghai.gov.cn/nw18454/20261109/67bbad2f77df43ababda1c84550bfe38.html"
   },
   {
     title: "FDA QMSR 生效后首年执法动态",
@@ -479,7 +491,8 @@ const NEWS = [
     source: "ce", date: "2026-11-10",
     summary: "(EU) 2026/2479 与 (EU) 2026/2481 生效：MDR 新列 9 项协调标准（辐照灭菌、GCP、生物相容性 10993-6/-7、清洗消毒器、小孔连接件等），旧版推定符合至 2028-05-10 撤销。",
     rel: "EN ISO 11137-1:2026 · CE 技术文档",
-    level: "mid"
+    level: "mid",
+    url: "https://eur-lex.europa.eu/eli/dec_impl/2026/2479/oj"
   },
   {
     title: "新 GMP 施行首月：差异比对类需求预计成为高频",
@@ -614,16 +627,21 @@ function riskSort(a,b){
 }
 
 /* ---- renderers ---- */
+function linkBtn(url){
+  if(!url || url==="#") return "";
+  return `<a class="link-btn" href="${url}" target="_blank" rel="noopener noreferrer">🔗 原文 ↗</a>`;
+}
+
 function renderReg(list){
   return list.map(r => `
     <div class="card risk-${r.level}">
       <div class="card-top">
-        <h3>${r.url && r.url!=="#" ? `<a href="${r.url}" target="_blank" rel="noopener">${esc(r.title)}</a>` : esc(r.title)}</h3>
+        <h3>${esc(r.title)}</h3>
         ${badgeLv(r.level)}
       </div>
       <div class="summary">${esc(r.summary)}</div>
       <div class="date-line">发布机构：<b>${esc(r.org)}</b> · 发布：<b>${r.date}</b> · 生效：<b>${esc(r.effective)}</b></div>
-      <div class="meta">${tagSrc(r.source)}${(r.scope||[]).map(tagScope).join("")}</div>
+      <div class="meta">${tagSrc(r.source)}${(r.scope||[]).map(tagScope).join("")}${linkBtn(r.url)}</div>
     </div>`).join("");
 }
 
@@ -636,7 +654,7 @@ function renderNews(list){
       </div>
       <div class="summary">${esc(n.summary)}</div>
       <div class="date-line">📅 <b>${n.date}</b></div>
-      <div class="meta">${tagSrc(n.source)}${n.rel ? tagRel(n.rel) : ""}</div>
+      <div class="meta">${tagSrc(n.source)}${n.rel ? tagRel(n.rel) : ""}${linkBtn(n.url)}</div>
     </div>`).join("");
 }
 
