@@ -254,6 +254,10 @@
   .st-btn.undo:hover { border-color: var(--red); color: var(--red); background: var(--red-bg); }
   .doneinfo { font-size: 12.5px; color: var(--primary-dark); white-space: nowrap; }
   .doneinfo .no-done { color: var(--ink-3); }
+  .doneinfo-reason {
+    display: block; margin-top: 4px; font-size: 12px; line-height: 1.55;
+    color: var(--ink-2); white-space: normal; max-width: 240px;
+  }
 
   .date-line { font-size: 12.5px; color: var(--ink-3); }
   .date-line b { color: var(--ink-2); }
@@ -427,7 +431,7 @@
       <table class="doc-table">
         <thead><tr>
           <th>文件名称</th><th>编号</th><th>版本</th><th>更新时间</th>
-          <th style="min-width:220px">变更点</th><th>影响范围</th><th>状态</th><th>完成人 / 日期</th>
+          <th style="min-width:220px">变更点</th><th>影响范围</th><th>状态</th><th style="min-width:160px">完成人 / 日期 / 原因</th>
         </tr></thead>
         <tbody id="doc-tbody"></tbody>
       </table>
@@ -536,6 +540,8 @@
       <input id="d-person" placeholder="如：张三 / 质量部"></div>
     <div class="m-field"><label>完成日期</label>
       <input id="d-date" type="date"></div>
+    <div class="m-field"><label>完成原因 / 处理说明</label>
+      <textarea id="d-reason" style="min-height:70px" placeholder="如：已完成与新 GMP 差异比对并修订发布 V03（PF-01 R01 流程，管理者代表批准）"></textarea></div>
     <button class="btn-gen" onclick="confirmDone()">确认完成</button>
     <div class="copy-hint">💡 状态变更保存在当前浏览器中；云服务版上线后将同步到云端，全员可见。</div>
   </div>
@@ -744,7 +750,8 @@ const DOCS = [
     name: "FDA QMSR 合规与过渡管理", no: "GENEXT-PF-41", ver: "V02 已发布", date: "2026-02-02",
     change: "完成 QSR→QMSR 术语映射（DHF/DMR/DHR → ISO 9000:2015 术语）、投诉档案、记录随时可查、MDF 接口条款",
     impact: "美国市场 · FDA 检查应对", status: "done", level: "mid",
-    person: "质量部", doneDate: "2026-02-02"
+    person: "质量部", doneDate: "2026-02-02",
+    reason: "已完成 QSR→QMSR 过渡并发布 V02（管理者代表批准，术语映射表随文件发布）"
   },
   {
     name: "委外灭菌确认 / 过程验证", no: "QD-SMP-015 / 016", ver: "待修订", date: "2026-11-20",
@@ -837,9 +844,9 @@ function stBtnHtml(d){
     : `<button class="st-btn" data-act="done" data-no="${esc(d.no)}">✔ 完成登记</button>`;
 }
 function doneInfoHtml(d, nowrap){
-  return d.person
-    ? `<span class="doneinfo">👤 ${esc(d.person)} · 📅 ${d.doneDate}</span>`
-    : `<span class="doneinfo ${nowrap ? "" : "no-done"}">—</span>`;
+  if(!d.person) return `<span class="doneinfo ${nowrap ? "" : "no-done"}">—</span>`;
+  const reason = d.reason ? `<span class="doneinfo-reason">📝 ${esc(d.reason)}</span>` : "";
+  return `<span class="doneinfo">👤 ${esc(d.person)} · 📅 ${d.doneDate}</span>${reason}`;
 }
 
 function renderDocsTable(list){
@@ -968,10 +975,11 @@ document.addEventListener("click", e => {
     document.getElementById("d-file").textContent = d.no + " · " + d.name;
     document.getElementById("d-person").value = d.person === "（未填写）" ? "" : (d.person || "");
     document.getElementById("d-date").value = d.doneDate || new Date().toISOString().slice(0,10);
+    document.getElementById("d-reason").value = d.reason || "";
     openModal("done");
   } else if(btn.dataset.act === "undo"){
     d.status = d.prevStatus || "todo";
-    d.person = ""; d.doneDate = "";
+    d.person = ""; d.doneDate = ""; d.reason = "";
     saveDocState(); apply();
   }
 });
@@ -982,6 +990,7 @@ function confirmDone(){
     d.status = "done";
     d.person = document.getElementById("d-person").value.trim() || "（未填写）";
     d.doneDate = document.getElementById("d-date").value || new Date().toISOString().slice(0,10);
+    d.reason = document.getElementById("d-reason").value.trim();
     saveDocState();
   }
   closeModals(); apply();
@@ -990,7 +999,7 @@ function saveDocState(){
   const map = {};
   DOCS.forEach(d => {
     if(d.status === "done" || d.person)
-      map[d.no] = { status: d.status, person: d.person || "", doneDate: d.doneDate || "", prevStatus: d.prevStatus || "todo" };
+      map[d.no] = { status: d.status, person: d.person || "", doneDate: d.doneDate || "", reason: d.reason || "", prevStatus: d.prevStatus || "todo" };
   });
   try { localStorage.setItem("zgnz_doc_status", JSON.stringify(map)); } catch(e) {}
 }
@@ -999,7 +1008,7 @@ function saveDocState(){
     const map = JSON.parse(localStorage.getItem("zgnz_doc_status") || "{}");
     DOCS.forEach(d => {
       const s = map[d.no];
-      if(s){ d.prevStatus = s.prevStatus || d.status; d.status = s.status; d.person = s.person || ""; d.doneDate = s.doneDate || ""; }
+      if(s){ d.prevStatus = s.prevStatus || d.status; d.status = s.status; d.person = s.person || ""; d.doneDate = s.doneDate || ""; d.reason = s.reason || ""; }
     });
   } catch(e) {}
 })();
