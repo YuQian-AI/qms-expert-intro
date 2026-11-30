@@ -258,6 +258,10 @@
     display: block; margin-top: 4px; font-size: 12px; line-height: 1.55;
     color: var(--ink-2); white-space: normal; max-width: 240px;
   }
+  .st-edit { display: inline-block; cursor: pointer; border-radius: 6px; transition: transform .12s; }
+  .st-edit:hover { transform: scale(1.08); outline: 1.5px dashed var(--primary); outline-offset: 2px; }
+  #done-fields-only { display: none; }
+  #done-fields-only.show { display: block; }
 
   .date-line { font-size: 12.5px; color: var(--ink-3); }
   .date-line b { color: var(--ink-2); }
@@ -543,6 +547,31 @@
     <div class="m-field"><label>完成原因 / 处理说明</label>
       <textarea id="d-reason" style="min-height:70px" placeholder="如：已完成与新 GMP 差异比对并修订发布 V03（PF-01 R01 流程，管理者代表批准）"></textarea></div>
     <button class="btn-gen" onclick="confirmDone()">确认完成</button>
+    <div class="copy-hint">💡 状态变更保存在当前浏览器中；云服务版上线后将同步到云端，全员可见。</div>
+  </div>
+</div>
+
+<!-- ============ 弹窗：状态编辑 ============ -->
+<div class="modal-mask" id="mask-status" onclick="if(event.target===this)closeModals()">
+  <div class="modal" style="max-width:420px">
+    <button class="modal-close" onclick="closeModals()">✕</button>
+    <h3>🔧 状态变更</h3>
+    <div class="modal-sub" id="s-file" style="color:var(--primary-dark);font-weight:600;font-size:14px"></div>
+    <div class="m-field"><label>处理状态</label>
+      <select id="s-status" onchange="toggleDoneFields()">
+        <option value="todo">⏳ 待处理</option>
+        <option value="doing">🔧 处理中</option>
+        <option value="done">✅ 已完成</option>
+      </select></div>
+    <div id="done-fields-only">
+      <div class="m-field"><label>完成人</label>
+        <input id="d2-person" placeholder="如：张三 / 质量部"></div>
+      <div class="m-field"><label>完成日期</label>
+        <input id="d2-date" type="date"></div>
+      <div class="m-field"><label>完成原因 / 处理说明</label>
+        <textarea id="d2-reason" style="min-height:70px" placeholder="如：已完成差异比对并修订发布（PF-01 R01 流程）"></textarea></div>
+    </div>
+    <button class="btn-gen" onclick="confirmStatus()">保存变更</button>
     <div class="copy-hint">💡 状态变更保存在当前浏览器中；云服务版上线后将同步到云端，全员可见。</div>
   </div>
 </div>
@@ -857,7 +886,7 @@ function renderDocsTable(list){
       <td style="white-space:nowrap">${d.date}</td>
       <td class="chg">${esc(d.change)}</td>
       <td class="impact">${esc(d.impact)}</td>
-      <td style="white-space:nowrap">${badgeSt(d.status)}<br>${badgeLv(d.level)}<br>${stBtnHtml(d)}</td>
+      <td style="white-space:nowrap"><span class="st-edit" data-act="status" data-no="${esc(d.no)}" title="点击修改状态">${badgeSt(d.status)}</span><br>${badgeLv(d.level)}<br>${stBtnHtml(d)}</td>
       <td>${doneInfoHtml(d, true)}</td>
     </tr>`).join("");
 }
@@ -867,7 +896,7 @@ function renderDocsCards(list){
     <div class="doc-card">
       <div class="row1">
         <div><span class="fname">${esc(d.name)}</span><br><span class="fno">${esc(d.no)}</span></div>
-        <div>${badgeSt(d.status)}</div>
+        <div><span class="st-edit" data-act="status" data-no="${esc(d.no)}" title="点击修改状态">${badgeSt(d.status)}</span></div>
       </div>
       <div class="chg"><b>变更点：</b>${esc(d.change)}</div>
       <div class="row3">
@@ -955,6 +984,7 @@ function openModal(type){
   document.getElementById("mask-new").classList.toggle("open", type === "new");
   document.getElementById("mask-review").classList.toggle("open", type === "review");
   document.getElementById("mask-done").classList.toggle("open", type === "done");
+  document.getElementById("mask-status").classList.toggle("open", type === "status");
   document.body.style.overflow = "hidden";
 }
 function closeModals(){
@@ -977,6 +1007,15 @@ document.addEventListener("click", e => {
     document.getElementById("d-date").value = d.doneDate || new Date().toISOString().slice(0,10);
     document.getElementById("d-reason").value = d.reason || "";
     openModal("done");
+  } else if(btn.dataset.act === "status"){
+    pendingNo = d.no;
+    document.getElementById("s-file").textContent = d.no + " · " + d.name;
+    document.getElementById("s-status").value = d.status;
+    document.getElementById("d2-person").value = d.person === "（未填写）" ? "" : (d.person || "");
+    document.getElementById("d2-date").value = d.doneDate || new Date().toISOString().slice(0,10);
+    document.getElementById("d2-reason").value = d.reason || "";
+    toggleDoneFields();
+    openModal("status");
   } else if(btn.dataset.act === "undo"){
     d.status = d.prevStatus || "todo";
     d.person = ""; d.doneDate = ""; d.reason = "";
@@ -991,6 +1030,27 @@ function confirmDone(){
     d.person = document.getElementById("d-person").value.trim() || "（未填写）";
     d.doneDate = document.getElementById("d-date").value || new Date().toISOString().slice(0,10);
     d.reason = document.getElementById("d-reason").value.trim();
+    saveDocState();
+  }
+  closeModals(); apply();
+}
+function toggleDoneFields(){
+  document.getElementById("done-fields-only").classList.toggle(
+    "show", document.getElementById("s-status").value === "done");
+}
+function confirmStatus(){
+  const d = DOCS.find(x => x.no === pendingNo);
+  if(d){
+    const next = document.getElementById("s-status").value;
+    if(next !== d.status) d.prevStatus = d.status;
+    d.status = next;
+    if(next === "done"){
+      d.person = document.getElementById("d2-person").value.trim() || "（未填写）";
+      d.doneDate = document.getElementById("d2-date").value || new Date().toISOString().slice(0,10);
+      d.reason = document.getElementById("d2-reason").value.trim();
+    } else {
+      d.person = ""; d.doneDate = ""; d.reason = "";
+    }
     saveDocState();
   }
   closeModals(); apply();
