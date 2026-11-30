@@ -241,6 +241,20 @@
   .lv-mid { background: var(--amber); color: #fff; }
   .lv-low { background: var(--blue); color: #fff; }
 
+  /* 状态操作按钮 & 完成信息 */
+  .st-btn {
+    display: inline-block; margin-top: 6px; padding: 3px 10px;
+    border-radius: 7px; border: 1px solid var(--primary);
+    background: var(--card); color: var(--primary-dark);
+    font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    transition: all .15s;
+  }
+  .st-btn:hover { background: var(--primary); color: #fff; }
+  .st-btn.undo { border-color: var(--line); color: var(--ink-3); }
+  .st-btn.undo:hover { border-color: var(--red); color: var(--red); background: var(--red-bg); }
+  .doneinfo { font-size: 12.5px; color: var(--primary-dark); white-space: nowrap; }
+  .doneinfo .no-done { color: var(--ink-3); }
+
   .date-line { font-size: 12.5px; color: var(--ink-3); }
   .date-line b { color: var(--ink-2); }
 
@@ -408,11 +422,12 @@
   <!-- 体系文件更新 -->
   <div class="section" data-section="doc">
     <div class="sec-head"><span class="sec-icon">📁</span><h2>体系文件更新提示</h2><span class="en">文件名称 / 版本号 / 变更点 / 影响范围 / 处理状态</span></div>
+    <div class="result-info" style="margin:0 0 12px">💡 点击状态栏「<b>✔ 完成登记</b>」填写完成人与日期（保存在当前浏览器），「↩ 撤销完成」可退回原状态。</div>
     <div class="doc-table-wrap">
       <table class="doc-table">
         <thead><tr>
           <th>文件名称</th><th>编号</th><th>版本</th><th>更新时间</th>
-          <th style="min-width:220px">变更点</th><th>影响范围</th><th>状态</th>
+          <th style="min-width:220px">变更点</th><th>影响范围</th><th>状态</th><th>完成人 / 日期</th>
         </tr></thead>
         <tbody id="doc-tbody"></tbody>
       </table>
@@ -508,6 +523,21 @@
       </div>
       <div class="copy-hint">📌 输出为 M（必须修改）/ S（建议修改）/ N（提示事项）三级清单 + 法规依据 + 五维度评分表。<b>审核意见供人工判定，批准与签发由授权人完成。</b></div>
     </div>
+  </div>
+</div>
+
+<!-- ============ 弹窗：完成登记 ============ -->
+<div class="modal-mask" id="mask-done" onclick="if(event.target===this)closeModals()">
+  <div class="modal" style="max-width:420px">
+    <button class="modal-close" onclick="closeModals()">✕</button>
+    <h3>✔ 完成登记</h3>
+    <div class="modal-sub" id="d-file" style="color:var(--primary-dark);font-weight:600;font-size:14px"></div>
+    <div class="m-field"><label>完成人</label>
+      <input id="d-person" placeholder="如：张三 / 质量部"></div>
+    <div class="m-field"><label>完成日期</label>
+      <input id="d-date" type="date"></div>
+    <button class="btn-gen" onclick="confirmDone()">确认完成</button>
+    <div class="copy-hint">💡 状态变更保存在当前浏览器中；云服务版上线后将同步到云端，全员可见。</div>
   </div>
 </div>
 
@@ -713,7 +743,8 @@ const DOCS = [
   {
     name: "FDA QMSR 合规与过渡管理", no: "GENEXT-PF-41", ver: "V02 已发布", date: "2026-02-02",
     change: "完成 QSR→QMSR 术语映射（DHF/DMR/DHR → ISO 9000:2015 术语）、投诉档案、记录随时可查、MDF 接口条款",
-    impact: "美国市场 · FDA 检查应对", status: "done", level: "mid"
+    impact: "美国市场 · FDA 检查应对", status: "done", level: "mid",
+    person: "质量部", doneDate: "2026-02-02"
   },
   {
     name: "委外灭菌确认 / 过程验证", no: "QD-SMP-015 / 016", ver: "待修订", date: "2026-11-20",
@@ -800,6 +831,17 @@ function renderAlert(list){
     </div>`).join("");
 }
 
+function stBtnHtml(d){
+  return d.status === "done"
+    ? `<button class="st-btn undo" data-act="undo" data-no="${esc(d.no)}">↩ 撤销完成</button>`
+    : `<button class="st-btn" data-act="done" data-no="${esc(d.no)}">✔ 完成登记</button>`;
+}
+function doneInfoHtml(d, nowrap){
+  return d.person
+    ? `<span class="doneinfo">👤 ${esc(d.person)} · 📅 ${d.doneDate}</span>`
+    : `<span class="doneinfo ${nowrap ? "" : "no-done"}">—</span>`;
+}
+
 function renderDocsTable(list){
   return list.map(d => `
     <tr>
@@ -808,7 +850,8 @@ function renderDocsTable(list){
       <td style="white-space:nowrap">${d.date}</td>
       <td class="chg">${esc(d.change)}</td>
       <td class="impact">${esc(d.impact)}</td>
-      <td style="white-space:nowrap">${badgeSt(d.status)}<br>${badgeLv(d.level)}</td>
+      <td style="white-space:nowrap">${badgeSt(d.status)}<br>${badgeLv(d.level)}<br>${stBtnHtml(d)}</td>
+      <td>${doneInfoHtml(d, true)}</td>
     </tr>`).join("");
 }
 
@@ -824,6 +867,7 @@ function renderDocsCards(list){
         <span>${esc(d.ver)}</span> · <span>${d.date}</span> · ${badgeLv(d.level)}
       </div>
       <div class="row3">影响范围：${esc(d.impact)}</div>
+      <div class="row3">完成情况：${doneInfoHtml(d, false)} ${stBtnHtml(d)}</div>
     </div>`).join("");
 }
 
@@ -903,6 +947,7 @@ apply();
 function openModal(type){
   document.getElementById("mask-new").classList.toggle("open", type === "new");
   document.getElementById("mask-review").classList.toggle("open", type === "review");
+  document.getElementById("mask-done").classList.toggle("open", type === "done");
   document.body.style.overflow = "hidden";
 }
 function closeModals(){
@@ -910,6 +955,54 @@ function closeModals(){
   document.body.style.overflow = "";
 }
 document.addEventListener("keydown", e => { if(e.key === "Escape") closeModals(); });
+
+/* —— 体系文件：完成登记 / 撤销 —— */
+let pendingNo = null;
+document.addEventListener("click", e => {
+  const btn = e.target.closest("[data-act]");
+  if(!btn) return;
+  const d = DOCS.find(x => x.no === btn.dataset.no);
+  if(!d) return;
+  if(btn.dataset.act === "done"){
+    pendingNo = d.no;
+    document.getElementById("d-file").textContent = d.no + " · " + d.name;
+    document.getElementById("d-person").value = d.person === "（未填写）" ? "" : (d.person || "");
+    document.getElementById("d-date").value = d.doneDate || new Date().toISOString().slice(0,10);
+    openModal("done");
+  } else if(btn.dataset.act === "undo"){
+    d.status = d.prevStatus || "todo";
+    d.person = ""; d.doneDate = "";
+    saveDocState(); apply();
+  }
+});
+function confirmDone(){
+  const d = DOCS.find(x => x.no === pendingNo);
+  if(d){
+    d.prevStatus = d.status;
+    d.status = "done";
+    d.person = document.getElementById("d-person").value.trim() || "（未填写）";
+    d.doneDate = document.getElementById("d-date").value || new Date().toISOString().slice(0,10);
+    saveDocState();
+  }
+  closeModals(); apply();
+}
+function saveDocState(){
+  const map = {};
+  DOCS.forEach(d => {
+    if(d.status === "done" || d.person)
+      map[d.no] = { status: d.status, person: d.person || "", doneDate: d.doneDate || "", prevStatus: d.prevStatus || "todo" };
+  });
+  try { localStorage.setItem("zgnz_doc_status", JSON.stringify(map)); } catch(e) {}
+}
+(function loadDocState(){
+  try {
+    const map = JSON.parse(localStorage.getItem("zgnz_doc_status") || "{}");
+    DOCS.forEach(d => {
+      const s = map[d.no];
+      if(s){ d.prevStatus = s.prevStatus || d.status; d.status = s.status; d.person = s.person || ""; d.doneDate = s.doneDate || ""; }
+    });
+  } catch(e) {}
+})();
 
 function copyPrompt(btnId, taId){
   const ta = document.getElementById(taId);
