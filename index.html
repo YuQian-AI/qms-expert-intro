@@ -63,6 +63,73 @@
   }
   .update-stamp b { font-size: 15px; }
 
+  /* ===== Hero action buttons ===== */
+  .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 18px; position: relative; z-index: 1; }
+  .btn-hero {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 11px 26px; border-radius: 10px; font-size: 15px; font-weight: 600;
+    cursor: pointer; border: none; transition: all .18s; letter-spacing: 1px;
+  }
+  .btn-hero.primary { background: #f6e05e; color: #04331f; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+  .btn-hero.primary:hover { background: #ffd43b; transform: translateY(-2px); }
+  .btn-hero.ghost { background: rgba(255,255,255,.14); color: #fff; border: 1px solid rgba(255,255,255,.45); }
+  .btn-hero.ghost:hover { background: rgba(255,255,255,.26); transform: translateY(-2px); }
+
+  /* ===== Modal ===== */
+  .modal-mask {
+    display: none; position: fixed; inset: 0; z-index: 100;
+    background: rgba(10,25,20,.55); backdrop-filter: blur(3px);
+    padding: 20px; overflow-y: auto;
+  }
+  .modal-mask.open { display: flex; align-items: flex-start; justify-content: center; }
+  .modal {
+    background: var(--card); border-radius: 16px; max-width: 640px; width: 100%;
+    margin: auto; padding: 26px 28px; position: relative;
+    box-shadow: 0 20px 60px rgba(0,0,0,.3);
+  }
+  .modal h3 { font-size: 19px; color: var(--primary-dark); margin-bottom: 4px; }
+  .modal .modal-sub { font-size: 13px; color: var(--ink-3); margin-bottom: 16px; }
+  .modal-close {
+    position: absolute; top: 14px; right: 16px; width: 32px; height: 32px;
+    border-radius: 50%; border: none; background: #f1f5f9; color: var(--ink-2);
+    font-size: 16px; cursor: pointer;
+  }
+  .modal-close:hover { background: #e2e8f0; }
+  .m-field { margin-bottom: 12px; }
+  .m-field label { display: block; font-size: 13px; color: var(--ink-2); font-weight: 600; margin-bottom: 4px; }
+  .m-field label .opt { font-weight: 400; color: var(--ink-3); }
+  .m-field input, .m-field textarea, .m-field select {
+    width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 9px;
+    font-size: 13.5px; font-family: inherit; color: var(--ink); background: #fbfdfc;
+    outline: none; transition: border .15s;
+  }
+  .m-field input:focus, .m-field textarea:focus, .m-field select:focus { border-color: var(--primary); background: #fff; }
+  .m-field textarea { resize: vertical; min-height: 90px; line-height: 1.6; }
+  .m-field textarea.big { min-height: 160px; }
+  .btn-gen {
+    width: 100%; padding: 12px; border: none; border-radius: 10px;
+    background: var(--primary-dark); color: #fff; font-size: 15px; font-weight: 600;
+    cursor: pointer; letter-spacing: 1px; margin-top: 4px;
+  }
+  .btn-gen:hover { background: var(--primary); }
+  .prompt-result { display: none; margin-top: 16px; }
+  .prompt-result.show { display: block; }
+  .prompt-result textarea {
+    width: 100%; min-height: 220px; padding: 14px; border-radius: 10px;
+    border: 1px dashed var(--primary); background: #f4fbf8;
+    font-family: Consolas, "Microsoft YaHei", monospace; font-size: 12.5px;
+    line-height: 1.6; color: var(--ink); resize: vertical;
+  }
+  .prompt-actions { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+  .btn-copy {
+    flex: 1; padding: 11px; border: none; border-radius: 10px;
+    background: var(--primary); color: #fff; font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+  .btn-copy:hover { background: var(--primary-dark); }
+  .btn-copy.copied { background: var(--primary-dark); }
+  .copy-hint { font-size: 12.5px; color: var(--amber); background: var(--amber-bg); border-radius: 8px; padding: 9px 13px; margin-top: 10px; line-height: 1.6; }
+  .copy-hint b { color: var(--amber); }
+
   /* KPI strip */
   .kpis {
     display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px;
@@ -262,6 +329,10 @@
         <span class="badge">GENEXT 质量体系 · AI 合规助手</span>
         <h1>质规智囊 · 合规情报看板</h1>
         <div class="subtitle">法规追踪 → 差异比对 → 文件改进建议，输出可直接执行的价值情报</div>
+        <div class="hero-actions">
+          <button class="btn-hero primary" onclick="openModal('new')">📝 程序文件新建</button>
+          <button class="btn-hero ghost" onclick="openModal('review')">🔍 文件审核</button>
+        </div>
       </div>
       <div class="update-stamp">
         <div>📅 <b>每月 1 日 08:00</b> 自动扫描 NMPA / FDA / CE 法规</div>
@@ -381,6 +452,64 @@
     质规智囊（md-qms-doc-expert）· 由 WorkBuddy 自动化流程驱动 · 上次人工复核：2026-11-27
   </div>
 </footer>
+
+<!-- ============ 弹窗：程序文件新建 ============ -->
+<div class="modal-mask" id="mask-new" onclick="if(event.target===this)closeModals()">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModals()">✕</button>
+    <h3>📝 程序文件新建</h3>
+    <div class="modal-sub">填写基本信息 → 生成提示词 → 复制后在 WorkBuddy 中选择专家「质规智囊」粘贴发送，即可获得 8 段式初稿与配套表单。</div>
+    <div class="m-field"><label>文件名称 <span class="opt">（必填）</span></label>
+      <input id="n-name" placeholder="如：委托检验控制程序"></div>
+    <div class="m-field"><label>建议编号 <span class="opt">（可留空由专家按 GENEXT 编号规则推荐）</span></label>
+      <input id="n-no" placeholder="如：GENEXT-QD-SMP-019 / GENEXT-PF-42"></div>
+    <div class="m-field"><label>主责部门</label>
+      <select id="n-dept">
+        <option value="">请选择</option>
+        <option>质量部（QD）</option><option>生产部（PD）</option><option>研发部（RD）</option>
+        <option>运营部（OD）</option><option>注册部（RED）</option><option>营销部（SD）</option><option>人事行政部（HA）</option>
+      </select></div>
+    <div class="m-field"><label>适用范围 / 产品 <span class="opt">（可选）</span></label>
+      <input id="n-prod" placeholder="如：三类无菌器官保存液 / 有源设备 / 全体系通用"></div>
+    <div class="m-field"><label>需覆盖的法规要求 <span class="opt">（可选，留空由专家按现行法规补全）</span></label>
+      <textarea id="n-reg" placeholder="如：新 GMP（2025年第107号）质量控制章、警戒规范（试行）、EN ISO 11137-1:2026、FDA QMSR §820.75…"></textarea></div>
+    <div class="m-field"><label>关联现行文件 <span class="opt">（可选）</span></label>
+      <input id="n-rel" placeholder="如：PF-01、QD-SMP-015/016、OD-SMP-007"></div>
+    <div class="m-field"><label>其他要求 <span class="opt">（可选）</span></label>
+      <input id="n-extra" placeholder="如：需含冷链运输接口条款"></div>
+    <button class="btn-gen" onclick="genNewPrompt()">⚡ 生成起草提示词</button>
+    <div class="prompt-result" id="n-result">
+      <textarea id="n-prompt" readonly></textarea>
+      <div class="prompt-actions">
+        <button class="btn-copy" id="n-copy" onclick="copyPrompt('n-copy','n-prompt')">📋 复制提示词</button>
+      </div>
+      <div class="copy-hint">📌 下一步：打开 WorkBuddy → 会话中选择专家「<b>质规智囊</b>」→ 粘贴并发送。专家将输出初稿 + 配套记录表单，人工判定后走 PF-01 修订流程入库。</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 弹窗：文件审核 ============ -->
+<div class="modal-mask" id="mask-review" onclick="if(event.target===this)closeModals()">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModals()">✕</button>
+    <h3>🔍 文件审核</h3>
+    <div class="modal-sub">粘贴文件内容 → 生成五维度审核提示词 → 复制后在 WorkBuddy「质规智囊」会话中发送，获得 M/S/N 分级问题清单与修改建议。</div>
+    <div class="m-field"><label>文件编号与版本 <span class="opt">（必填）</span></label>
+      <input id="r-no" placeholder="如：GENEXT-PF-17 V02"></div>
+    <div class="m-field"><label>文件内容 <span class="opt">（粘贴正文或分条要点）</span></label>
+      <textarea id="r-content" class="big" placeholder="将文件全文或要点粘贴到此处……"></textarea></div>
+    <div class="m-field"><label>重点关注 <span class="opt">（可选，留空则按最新法规全面审查）</span></label>
+      <textarea id="r-focus" placeholder="如：重点核查委托生产条款是否对齐 54 号公告、灭菌标准引用版本…"></textarea></div>
+    <button class="btn-gen" onclick="genReviewPrompt()">⚡ 生成审核提示词</button>
+    <div class="prompt-result" id="r-result">
+      <textarea id="r-prompt" readonly></textarea>
+      <div class="prompt-actions">
+        <button class="btn-copy" id="r-copy" onclick="copyPrompt('r-copy','r-prompt')">📋 复制提示词</button>
+      </div>
+      <div class="copy-hint">📌 输出为 M（必须修改）/ S（建议修改）/ N（提示事项）三级清单 + 法规依据 + 五维度评分表。<b>审核意见供人工判定，批准与签发由授权人完成。</b></div>
+    </div>
+  </div>
+</div>
 
 <script>
 /* ================== 数据区（由月度自动化流程更新） ================== */
@@ -768,5 +897,105 @@ document.getElementById("cat-chips").addEventListener("click", e => {
 renderKpi();
 apply();
 </script>
+
+<script>
+/* ================== 弹窗：程序文件新建 / 文件审核 ================== */
+function openModal(type){
+  document.getElementById("mask-new").classList.toggle("open", type === "new");
+  document.getElementById("mask-review").classList.toggle("open", type === "review");
+  document.body.style.overflow = "hidden";
+}
+function closeModals(){
+  document.querySelectorAll(".modal-mask").forEach(m => m.classList.remove("open"));
+  document.body.style.overflow = "";
+}
+document.addEventListener("keydown", e => { if(e.key === "Escape") closeModals(); });
+
+function copyPrompt(btnId, taId){
+  const ta = document.getElementById(taId);
+  const btn = document.getElementById(btnId);
+  const done = () => {
+    btn.textContent = "✅ 已复制";
+    btn.classList.add("copied");
+    setTimeout(() => { btn.textContent = "📋 复制提示词"; btn.classList.remove("copied"); }, 2500);
+  };
+  if(navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(ta.value).then(done).catch(() => fallbackCopy(ta, done));
+  } else {
+    fallbackCopy(ta, done);
+  }
+}
+function fallbackCopy(ta, done){
+  ta.focus(); ta.select();
+  try { document.execCommand("copy"); done(); } catch(e) { /* 用户可手动 Ctrl+C */ }
+}
+
+/* —— 新建程序文件：生成提示词 —— */
+function genNewPrompt(){
+  const v = id => document.getElementById(id).value.trim();
+  const name = v("n-name") || "【待填写：文件名称】";
+  const no = v("n-no") || "（由专家按编号规则推荐）";
+  const dept = v("n-dept") || "（待定）";
+  const prod = v("n-prod") || "（通用）";
+  const reg = v("n-reg") || "（由专家按现行法规补全：新GMP 107号公告、警戒规范试行、EU MDR、FDA QMSR 等）";
+  const rel = v("n-rel") || "（由专家检索关联现行文件）";
+  const extra = v("n-extra");
+  const p =
+`请以「质规智囊」（md-qms-doc-expert）身份，为我起草一份程序文件（含相关记录表单）：
+
+一、基本信息
+- 文件名称：${name}
+- 建议编号：${no}
+- 主责部门：${dept}
+- 适用范围/产品：${prod}
+- 需覆盖的法规要求：${reg}
+- 关联现行文件：${rel}
+${extra ? "- 其他要求：" + extra : ""}
+
+二、撰写要求
+1. 严格按 GENEXT 编号规则（公司代码 GENEXT + 部门代码；PF/SMP/SOP 格式）与 8 段式正文：目的/范围/职责/内容/相关文件/相关记录/附件/文件修改记录；
+2. 版本 V01；条款编号 1. → 1.1. → 1.1.1. 左起顶格；审批按矩阵：程序文件由部门经理/质量部经理审核、管理者代表批准；
+3. 记录表单编号跟随执行文件（文件编号+(RXX)）；首页文头含审批表与分发部门勾选；
+4. 覆盖多辖区一致性要求：报告时限、判定标准、报告对象分辖区（中国/欧盟/美国）写清，不得混用；
+5. 输出 Markdown 初稿 + 一份配套记录表单模板。
+
+三、边界确认
+AI 仅出初稿与广度兜底；条款判定、审批与签发由人工完成（谁签发谁负责）。`;
+  document.getElementById("n-prompt").value = p;
+  const box = document.getElementById("n-result");
+  box.classList.add("show");
+  box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+/* —— 文件审核：生成提示词 —— */
+function genReviewPrompt(){
+  const v = id => document.getElementById(id).value.trim();
+  const no = v("r-no") || "【待填写：文件编号与版本】";
+  const focus = v("r-focus");
+  const content = v("r-content");
+  const p =
+`请以「质规智囊」（md-qms-doc-expert）身份，对以下体系文件执行五维度审核（A 形式审查 / B 法规符合性 / C 逻辑闭环 / D 五维度评分 / E 内审与风险文档核查），输出 M/S/N 分级问题清单。
+
+一、被审文件
+- 文件编号与版本：${no}
+- 文件内容（正文或要点）：${content ? "\n" + content : "\n【请粘贴文件全文或分条要点】"}
+
+二、重点关注${focus ? "\n" + focus : "\n（默认全面审查；建议重点核查：是否对齐新 GMP 2025-107 号、警戒规范（试行）8 章 33 条、EN ISO 11137-1:2026 版本引用、FDA QMSR 记录调阅要求、编号与表单挂接是否正确）"}
+
+三、输出要求
+1. 按严重程度分级：M（必须修改）/ S（建议修改）/ N（提示事项）；
+2. 每条问题给出：所在条款、问题描述、法规依据（引用条款号/公告号）、修改建议；
+3. 如需修订，说明是否走 PF-01(R01) 修订流程及影响范围（关联文件/表单）；
+4. 文末给出五维度评分表与结论建议。
+
+四、边界确认
+审核意见供人工判定参考，批准与签发由授权人完成。`;
+  document.getElementById("r-prompt").value = p;
+  const box = document.getElementById("r-result");
+  box.classList.add("show");
+  box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+</script>
+
 </body>
 </html>
