@@ -63,18 +63,6 @@
   }
   .update-stamp b { font-size: 15px; }
 
-  /* ===== Hero action buttons ===== */
-  .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 18px; position: relative; z-index: 1; }
-  .btn-hero {
-    display: inline-flex; align-items: center; gap: 8px;
-    padding: 11px 26px; border-radius: 10px; font-size: 15px; font-weight: 600;
-    cursor: pointer; border: none; transition: all .18s; letter-spacing: 1px;
-  }
-  .btn-hero.primary { background: #f6e05e; color: #04331f; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
-  .btn-hero.primary:hover { background: #ffd43b; transform: translateY(-2px); }
-  .btn-hero.ghost { background: rgba(255,255,255,.14); color: #fff; border: 1px solid rgba(255,255,255,.45); }
-  .btn-hero.ghost:hover { background: rgba(255,255,255,.26); transform: translateY(-2px); }
-
   /* ===== Modal ===== */
   .modal-mask {
     display: none; position: fixed; inset: 0; z-index: 100;
@@ -223,15 +211,6 @@
   .tag.scope { background: #f1f5f9; color: var(--ink-2); }
   .tag.rel { background: var(--blue-bg); color: var(--blue); }
 
-  .link-btn {
-    display: inline-block; padding: 3px 12px; border-radius: 8px;
-    border: 1px solid var(--primary); color: var(--primary-dark);
-    background: var(--primary-light);
-    font-size: 12.5px; text-decoration: none; white-space: nowrap;
-    transition: all .15s; cursor: pointer;
-  }
-  .link-btn:hover { background: var(--primary); color: #fff; }
-
   .st { display: inline-block; padding: 2px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; white-space: nowrap; }
   .st-todo { background: var(--red-bg); color: var(--red); }
   .st-doing { background: var(--amber-bg); color: var(--amber); }
@@ -351,10 +330,6 @@
         <span class="badge">GENEXT 质量体系 · AI 合规助手</span>
         <h1>质规智囊 · 合规情报看板</h1>
         <div class="subtitle">法规追踪 → 差异比对 → 文件改进建议，输出可直接执行的价值情报</div>
-        <div class="hero-actions">
-          <button class="btn-hero primary" onclick="openModal('new')">📝 程序文件新建</button>
-          <button class="btn-hero ghost" onclick="openModal('review')">🔍 文件审核</button>
-        </div>
       </div>
       <div class="update-stamp">
         <div>📅 <b>每月 1 日 08:00</b> 自动扫描 NMPA / FDA / CE 法规</div>
@@ -411,7 +386,7 @@
   <!-- 法规专栏 -->
   <div class="section show" data-section="reg">
     <div class="sec-head"><span class="sec-icon">📜</span><h2>法规专栏</h2><span class="en">定时更新 · 名称 / 发布日期 / 摘要 / 适用领域 / 来源</span></div>
-    <div class="result-info" style="margin:0 0 12px">💡 点击卡片下方「<b>原文 ↗</b>」按钮可在浏览器新标签页打开来源网页；药监局官网设有访问防护，如遇打不开请换用国内网络或稍后重试。</div>
+    <div class="result-info" style="margin:0 0 12px">💡 如需法规原文，请通过各官网（NMPA / FDA / EUR-Lex）以法规名称检索获取；本页不提供外部跳转链接。</div>
     <div class="grid" id="reg-list"></div>
   </div>
 
@@ -477,64 +452,6 @@
   </div>
 </footer>
 
-<!-- ============ 弹窗：程序文件新建 ============ -->
-<div class="modal-mask" id="mask-new" onclick="if(event.target===this)closeModals()">
-  <div class="modal">
-    <button class="modal-close" onclick="closeModals()">✕</button>
-    <h3>📝 程序文件新建</h3>
-    <div class="modal-sub">填写基本信息 → 生成提示词 → 复制后在 WorkBuddy 中选择专家「质规智囊」粘贴发送，即可获得 8 段式初稿与配套表单。</div>
-    <div class="m-field"><label>文件名称 <span class="opt">（必填）</span></label>
-      <input id="n-name" placeholder="如：委托检验控制程序"></div>
-    <div class="m-field"><label>建议编号 <span class="opt">（可留空由专家按 GENEXT 编号规则推荐）</span></label>
-      <input id="n-no" placeholder="如：GENEXT-QD-SMP-019 / GENEXT-PF-42"></div>
-    <div class="m-field"><label>主责部门</label>
-      <select id="n-dept">
-        <option value="">请选择</option>
-        <option>质量部（QD）</option><option>生产部（PD）</option><option>研发部（RD）</option>
-        <option>运营部（OD）</option><option>注册部（RED）</option><option>营销部（SD）</option><option>人事行政部（HA）</option>
-      </select></div>
-    <div class="m-field"><label>适用范围 / 产品 <span class="opt">（可选）</span></label>
-      <input id="n-prod" placeholder="如：三类无菌器官保存液 / 有源设备 / 全体系通用"></div>
-    <div class="m-field"><label>需覆盖的法规要求 <span class="opt">（可选，留空由专家按现行法规补全）</span></label>
-      <textarea id="n-reg" placeholder="如：新 GMP（2025年第107号）质量控制章、警戒规范（试行）、EN ISO 11137-1:2026、FDA QMSR §820.75…"></textarea></div>
-    <div class="m-field"><label>关联现行文件 <span class="opt">（可选）</span></label>
-      <input id="n-rel" placeholder="如：PF-01、QD-SMP-015/016、OD-SMP-007"></div>
-    <div class="m-field"><label>其他要求 <span class="opt">（可选）</span></label>
-      <input id="n-extra" placeholder="如：需含冷链运输接口条款"></div>
-    <button class="btn-gen" onclick="genNewPrompt()">⚡ 生成起草提示词</button>
-    <div class="prompt-result" id="n-result">
-      <textarea id="n-prompt" readonly></textarea>
-      <div class="prompt-actions">
-        <button class="btn-copy" id="n-copy" onclick="copyPrompt('n-copy','n-prompt')">📋 复制提示词</button>
-      </div>
-      <div class="copy-hint">📌 下一步：打开 WorkBuddy → 会话中选择专家「<b>质规智囊</b>」→ 粘贴并发送。专家将输出初稿 + 配套记录表单，人工判定后走 PF-01 修订流程入库。</div>
-    </div>
-  </div>
-</div>
-
-<!-- ============ 弹窗：文件审核 ============ -->
-<div class="modal-mask" id="mask-review" onclick="if(event.target===this)closeModals()">
-  <div class="modal">
-    <button class="modal-close" onclick="closeModals()">✕</button>
-    <h3>🔍 文件审核</h3>
-    <div class="modal-sub">粘贴文件内容 → 生成五维度审核提示词 → 复制后在 WorkBuddy「质规智囊」会话中发送，获得 M/S/N 分级问题清单与修改建议。</div>
-    <div class="m-field"><label>文件编号与版本 <span class="opt">（必填）</span></label>
-      <input id="r-no" placeholder="如：GENEXT-PF-17 V02"></div>
-    <div class="m-field"><label>文件内容 <span class="opt">（粘贴正文或分条要点）</span></label>
-      <textarea id="r-content" class="big" placeholder="将文件全文或要点粘贴到此处……"></textarea></div>
-    <div class="m-field"><label>重点关注 <span class="opt">（可选，留空则按最新法规全面审查）</span></label>
-      <textarea id="r-focus" placeholder="如：重点核查委托生产条款是否对齐 54 号公告、灭菌标准引用版本…"></textarea></div>
-    <button class="btn-gen" onclick="genReviewPrompt()">⚡ 生成审核提示词</button>
-    <div class="prompt-result" id="r-result">
-      <textarea id="r-prompt" readonly></textarea>
-      <div class="prompt-actions">
-        <button class="btn-copy" id="r-copy" onclick="copyPrompt('r-copy','r-prompt')">📋 复制提示词</button>
-      </div>
-      <div class="copy-hint">📌 输出为 M（必须修改）/ S（建议修改）/ N（提示事项）三级清单 + 法规依据 + 五维度评分表。<b>审核意见供人工判定，批准与签发由授权人完成。</b></div>
-    </div>
-  </div>
-</div>
-
 <!-- ============ 弹窗：完成登记 ============ -->
 <div class="modal-mask" id="mask-done" onclick="if(event.target===this)closeModals()">
   <div class="modal" style="max-width:420px">
@@ -589,7 +506,6 @@ const REGULATIONS = [
     summary: "不良事件监测标准化载体换版，适应警戒需求、提升报告质量与效率。PF-17 及配套记录表单须核对版本并同步换版，报告人员按问与答重新培训。",
     scope: ["不良事件监测", "PF-17 配套表单", "全体持有人"],
     level: "high",
-    url: "https://www.cdr-adr.org.cn/"
   },
   {
     title: "FDA 510(k) 许可转让最终指南（Q&A）",
@@ -598,7 +514,6 @@ const REGULATIONS = [
     summary: "510(k) 许可转让：器械无显著变更（设计/组件/制造方法/预期用途）可沿用原 K 号、无需重报；受让方须 30 天内完成注册与列名，标签商变更同步 GUDID；未履行可被认定掺假/标签不当。",
     scope: ["510(k) 转让", "美国市场", "资产收购"],
     level: "mid",
-    url: "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/transfer-premarket-notification-510k-clearance-questions-and-answers"
   },
   {
     title: "MDCG 2026-7：技术文档评估报告（TDAR）与 PSUR 评估",
@@ -607,7 +522,6 @@ const REGULATIONS = [
     summary: "统一公告机构 TDAR 最低内容要求；强化符合性评定可追溯、记录依据与透明度；PSUR 评估标准化模板支持 EUDAMED 实施。PF-33（PSUR）与技术文档评估文件建议对齐模板口径。",
     scope: ["PSUR", "CE 技术文档", "公告机构审核"],
     level: "mid",
-    url: "https://lne-gmed.com/news/mdcg-2026-7-guidance-tdar-psur-eudamed"
   },
   {
     title: "医疗器械生产质量管理规范（2025年第107号）",
@@ -616,7 +530,6 @@ const REGULATIONS = [
     summary: "新版 GMP 正式施行，原 2014 年 64 号公告同时废止。风险管理贯穿体系全过程；委托研发、委托生产、外协加工、委托检验全部纳入体系管理；鼓励数智化转型。",
     scope: ["全部注册人/受托生产", "无菌器械", "有源器械"],
     level: "high",
-    url: "https://www.nmpa.gov.cn/"
   },
   {
     title: "GMP 检查指导原则（无菌/植入/IVD/定制式义齿，国药监械管〔2026〕16号）",
@@ -625,7 +538,6 @@ const REGULATIONS = [
     summary: "4 个配套检查指导原则，作为生产许可核查与上市后监督检查判定依据。无菌类 216 项（关键 41 / 主要 95 / 一般 80），植入类 220 项（关键 43）。",
     scope: ["无菌器械", "植入器械", "IVD", "内审检查表"],
     level: "high",
-    url: "https://www.nmpa.gov.cn/xxgk/fgwj/gzwj/gzwjylqx/"
   },
   {
     title: "医疗器械警戒质量管理规范（试行）",
@@ -634,7 +546,6 @@ const REGULATIONS = [
     summary: "8 章 33 条：警戒体系纳入 QMS、警戒工作领导小组、警戒计划（产品范围/数据收集/风险控制/报告）、趋势分析、上市后定期安全更新报告；配套 7 项指南文件。",
     scope: ["警戒/上市后监督", "上海试点", "注册人"],
     level: "high",
-    url: "https://www.nmpa.gov.cn/"
   },
   {
     title: "EN ISO 11137-1:2026 辐照灭菌（协调标准更新）",
@@ -643,7 +554,6 @@ const REGULATIONS = [
     summary: "列入 MDR 协调标准清单：辐照灭菌新版可获符合性推定，旧版（2015+A2:2019）保留至 2028-05-10。同批更新 EN ISO 14155:2026（GCP）、EN ISO 10993-6/-7 等。",
     scope: ["辐照灭菌确认", "三类无菌产品", "欧盟技术文档"],
     level: "mid",
-    url: "https://eur-lex.europa.eu/eli/dec_impl/2026/2479/oj"
   },
   {
     title: "FDA QMSR（21 CFR Part 820 修订版）",
@@ -652,7 +562,6 @@ const REGULATIONS = [
     summary: "以 ISO 13485:2016 为基础框架 + FDA 附加要求；检查按 Compliance Program 7382.850 六模块风险化执行；内审/供应商审核/管理评审记录不再豁免 FDA 调阅。",
     scope: ["美国市场", "QMS 全框架", "供应商审核"],
     level: "mid",
-    url: "https://www.fda.gov/"
   },
   {
     title: "医疗器械临床试验方案前置咨询通告（2026年第40号）",
@@ -661,7 +570,6 @@ const REGULATIONS = [
     summary: "三类器械（含 IVD）：已定型、完成必要非临床研究的产品可申请方案前置咨询；境内申请人经省局初核报送器审中心，创新通道优先办理。",
     scope: ["三类器械", "临床试验", "研发立项"],
     level: "low",
-    url: "https://www.nmpa.gov.cn/xxgk/ggtg/ylqxggtg/ylqxqtggtg/20261116092706144.html"
   },
   {
     title: "46 项医疗器械行业标准公告（2026年第76号）",
@@ -670,7 +578,6 @@ const REGULATIONS = [
     summary: "含 YY/T 0804—2026 药液转移器、YY/T 1651.2—2026 机械力介导溶血试验等 46 项 YY/T 标准；涉及输液/药液转移类部件的企业需重点关注 YY/T 0804。",
     scope: ["行业标准", "输注器械部件", "生物相容性"],
     level: "low",
-    url: "https://www.nmpa.gov.cn/"
   },
   {
     title: "独立软件 GMP 检查指导原则（国药监械管〔2026〕17号）",
@@ -679,7 +586,6 @@ const REGULATIONS = [
     summary: "独立软件及软件组件检查共 203 项（关键 41 / 主要 94 / 一般 68），替代 2020 年 57 号版。软件生命周期文件需对齐 IEC 62304 / YY/T 0664。",
     scope: ["独立软件", "软件组件", "软件确认"],
     level: "mid",
-    url: "https://www.nmpa.gov.cn/xxgk/fgwj/gzwj/gzwjylqx/20261030165430153.html"
   }
 ];
 
@@ -691,7 +597,6 @@ const NEWS = [
     summary: "5 家企业严重缺陷被责令停产。其中威海开影医疗：注册人住所封闭停用、工作人员遣散，不具备履行医疗器械质量安全主体责任的能力（不符合 2024 年第 38 号委托生产监管公告）。警示：委托生产的注册人须保障机构、人员、场所持续可履行并纳入自查。",
     rel: "注册人主体责任 · 委托生产管理",
     level: "high",
-    url: "https://www.nmpa.gov.cn/ylqx/ylqxfxjc/20261105172806160.html"
   },
   {
     title: "移植/灌注器械行业动态：NICE 常温灌注指南与注册证注销",
@@ -699,7 +604,6 @@ const NEWS = [
     summary: "NICE HTG785（2026-11-10）：可控循环死亡后供肝获取采用原位腹部常温区域灌注（NRP）循证推荐，常温灌注技术临床证据增强；国家药监局公告 2026 年第 104 号注销 XVIVO 肺脏灌注系统注册证（2023 年获批）——灌注类产品注册证维持动态值得关注。",
     rel: "移植器械 · 器官灌注/保存",
     level: "low",
-    url: "https://m.medsci.cn/guideline/show_article.do?id=596931c0055919a8"
   },
   {
     title: "飞行检查通告（2026年第41号）：两企业检验记录造假被责令停产",
@@ -707,7 +611,6 @@ const NEWS = [
     summary: "天津挚信鸿达、湖南康呈因检验记录造假（修改/删除/复制/编造枸橼酸根离子检验数据）、无菌检验规程缺培养基适用性与方法适用性试验、过期原材料未按不合格品管控，被责令停产。数据可靠性与出厂检验规程条款的反面典型案例。",
     rel: "新GMP 第5条诚实守信 · QD-SMP-003/004",
     level: "high",
-    url: "https://www.nmpa.gov.cn/ylqx/ylqxfxjc/20261119160953139.html"
   },
   {
     title: "上海市深化医疗器械警戒试点工作推进会（96 家注册人参会）",
@@ -715,7 +618,6 @@ const NEWS = [
     summary: "明确警戒计划清单化、痕迹化管理；建立全流程主动警戒闭环；定期风险会商；主要负责人第一责任；警戒要求与新 GMP、GB 42062、召回管理融合贯通。",
     rel: "警戒规范（试行）· PF-17/30/37",
     level: "high",
-    url: "https://www.shanghai.gov.cn/nw18454/20261109/67bbad2f77df43ababda1c84550bfe38.html"
   },
   {
     title: "FDA QMSR 生效后首年执法动态",
@@ -730,7 +632,6 @@ const NEWS = [
     summary: "(EU) 2026/2479 与 (EU) 2026/2481 生效：MDR 新列 9 项协调标准（辐照灭菌、GCP、生物相容性 10993-6/-7、清洗消毒器、小孔连接件等），旧版推定符合至 2028-05-10 撤销。",
     rel: "EN ISO 11137-1:2026 · CE 技术文档",
     level: "mid",
-    url: "https://eur-lex.europa.eu/eli/dec_impl/2026/2479/oj"
   },
   {
     title: "新 GMP 施行首月：差异比对类需求预计成为高频",
@@ -890,11 +791,6 @@ function riskSort(a,b){
 }
 
 /* ---- renderers ---- */
-function linkBtn(url){
-  if(!url || url==="#") return "";
-  return `<a class="link-btn" href="${url}" target="_blank" rel="noopener noreferrer">🔗 原文 ↗</a>`;
-}
-
 function renderReg(list){
   return list.map(r => `
     <div class="card risk-${r.level}">
@@ -904,7 +800,7 @@ function renderReg(list){
       </div>
       <div class="summary">${esc(r.summary)}</div>
       <div class="date-line">发布机构：<b>${esc(r.org)}</b> · 发布：<b>${r.date}</b> · 生效：<b>${esc(r.effective)}</b></div>
-      <div class="meta">${tagSrc(r.source)}${(r.scope||[]).map(tagScope).join("")}${linkBtn(r.url)}</div>
+      <div class="meta">${tagSrc(r.source)}${(r.scope||[]).map(tagScope).join("")}</div>
     </div>`).join("");
 }
 
@@ -917,7 +813,7 @@ function renderNews(list){
       </div>
       <div class="summary">${esc(n.summary)}</div>
       <div class="date-line">📅 <b>${n.date}</b></div>
-      <div class="meta">${tagSrc(n.source)}${n.rel ? tagRel(n.rel) : ""}${linkBtn(n.url)}</div>
+      <div class="meta">${tagSrc(n.source)}${n.rel ? tagRel(n.rel) : ""}</div>
     </div>`).join("");
 }
 
@@ -1046,10 +942,8 @@ apply();
 </script>
 
 <script>
-/* ================== 弹窗：程序文件新建 / 文件审核 ================== */
+/* ================== 弹窗：完成登记 / 状态变更 ================== */
 function openModal(type){
-  document.getElementById("mask-new").classList.toggle("open", type === "new");
-  document.getElementById("mask-review").classList.toggle("open", type === "review");
   document.getElementById("mask-done").classList.toggle("open", type === "done");
   document.getElementById("mask-status").classList.toggle("open", type === "status");
   document.body.style.overflow = "hidden";
@@ -1139,91 +1033,6 @@ function saveDocState(){
     });
   } catch(e) {}
 })();
-
-function copyPrompt(btnId, taId){
-  const ta = document.getElementById(taId);
-  const btn = document.getElementById(btnId);
-  const done = () => {
-    btn.textContent = "✅ 已复制";
-    btn.classList.add("copied");
-    setTimeout(() => { btn.textContent = "📋 复制提示词"; btn.classList.remove("copied"); }, 2500);
-  };
-  if(navigator.clipboard && window.isSecureContext){
-    navigator.clipboard.writeText(ta.value).then(done).catch(() => fallbackCopy(ta, done));
-  } else {
-    fallbackCopy(ta, done);
-  }
-}
-function fallbackCopy(ta, done){
-  ta.focus(); ta.select();
-  try { document.execCommand("copy"); done(); } catch(e) { /* 用户可手动 Ctrl+C */ }
-}
-
-/* —— 新建程序文件：生成提示词 —— */
-function genNewPrompt(){
-  const v = id => document.getElementById(id).value.trim();
-  const name = v("n-name") || "【待填写：文件名称】";
-  const no = v("n-no") || "（由专家按编号规则推荐）";
-  const dept = v("n-dept") || "（待定）";
-  const prod = v("n-prod") || "（通用）";
-  const reg = v("n-reg") || "（由专家按现行法规补全：新GMP 107号公告、警戒规范试行、EU MDR、FDA QMSR 等）";
-  const rel = v("n-rel") || "（由专家检索关联现行文件）";
-  const extra = v("n-extra");
-  const p =
-`请以「质规智囊」（md-qms-doc-expert）身份，为我起草一份程序文件（含相关记录表单）：
-
-一、基本信息
-- 文件名称：${name}
-- 建议编号：${no}
-- 主责部门：${dept}
-- 适用范围/产品：${prod}
-- 需覆盖的法规要求：${reg}
-- 关联现行文件：${rel}
-${extra ? "- 其他要求：" + extra : ""}
-
-二、撰写要求
-1. 严格按 GENEXT 编号规则（公司代码 GENEXT + 部门代码；PF/SMP/SOP 格式）与 8 段式正文：目的/范围/职责/内容/相关文件/相关记录/附件/文件修改记录；
-2. 版本 V01；条款编号 1. → 1.1. → 1.1.1. 左起顶格；审批按矩阵：程序文件由部门经理/质量部经理审核、管理者代表批准；
-3. 记录表单编号跟随执行文件（文件编号+(RXX)）；首页文头含审批表与分发部门勾选；
-4. 覆盖多辖区一致性要求：报告时限、判定标准、报告对象分辖区（中国/欧盟/美国）写清，不得混用；
-5. 输出 Markdown 初稿 + 一份配套记录表单模板。
-
-三、边界确认
-AI 仅出初稿与广度兜底；条款判定、审批与签发由人工完成（谁签发谁负责）。`;
-  document.getElementById("n-prompt").value = p;
-  const box = document.getElementById("n-result");
-  box.classList.add("show");
-  box.scrollIntoView({ behavior: "smooth", block: "nearest" });
-}
-
-/* —— 文件审核：生成提示词 —— */
-function genReviewPrompt(){
-  const v = id => document.getElementById(id).value.trim();
-  const no = v("r-no") || "【待填写：文件编号与版本】";
-  const focus = v("r-focus");
-  const content = v("r-content");
-  const p =
-`请以「质规智囊」（md-qms-doc-expert）身份，对以下体系文件执行五维度审核（A 形式审查 / B 法规符合性 / C 逻辑闭环 / D 五维度评分 / E 内审与风险文档核查），输出 M/S/N 分级问题清单。
-
-一、被审文件
-- 文件编号与版本：${no}
-- 文件内容（正文或要点）：${content ? "\n" + content : "\n【请粘贴文件全文或分条要点】"}
-
-二、重点关注${focus ? "\n" + focus : "\n（默认全面审查；建议重点核查：是否对齐新 GMP 2025-107 号、警戒规范（试行）8 章 33 条、EN ISO 11137-1:2026 版本引用、FDA QMSR 记录调阅要求、编号与表单挂接是否正确）"}
-
-三、输出要求
-1. 按严重程度分级：M（必须修改）/ S（建议修改）/ N（提示事项）；
-2. 每条问题给出：所在条款、问题描述、法规依据（引用条款号/公告号）、修改建议；
-3. 如需修订，说明是否走 PF-01(R01) 修订流程及影响范围（关联文件/表单）；
-4. 文末给出五维度评分表与结论建议。
-
-四、边界确认
-审核意见供人工判定参考，批准与签发由授权人完成。`;
-  document.getElementById("r-prompt").value = p;
-  const box = document.getElementById("r-result");
-  box.classList.add("show");
-  box.scrollIntoView({ behavior: "smooth", block: "nearest" });
-}
 </script>
 
 </body>
